@@ -1,0 +1,13 @@
+[package]
+name = "game"
+edition.workspace = true
+publish.workspace = true
+version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+engine = { path = "../engine" }
+pollster = "0.4"
+serde.workspace = true
+serde_json.workspace = true
+winit = "0.30.13"
