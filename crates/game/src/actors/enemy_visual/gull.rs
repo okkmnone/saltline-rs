@@ -246,9 +246,10 @@ pub(super) fn build(asset: &mut GeneratedAsset, ctx: &mut GenerationContext) {
 
 #[cfg(test)]
 mod tests {
+    use engine::assets::pcg::generate;
+
     use super::*;
     use crate::actors::{enemies::EnemyKind, enemy_visual::EnemyVisual};
-    use engine::assets::pcg::generate;
 
     #[test]
     fn hull_tracks_flight_while_gimbal_tracks_independent_target() {

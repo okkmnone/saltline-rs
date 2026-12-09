@@ -25,6 +25,7 @@ impl Transform {
             scale: Vec3::ONE,
         }
     }
+
     pub fn local_matrix(self) -> Mat4 {
         Mat4::from_scale_rotation_translation(self.scale, self.rotation, self.position)
     }

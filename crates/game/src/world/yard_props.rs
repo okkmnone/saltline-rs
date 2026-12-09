@@ -3857,8 +3857,9 @@ impl GenerateAsset for SourceYardProps {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::assets::pcg::generate;
+
+    use super::*;
 
     #[test]
     fn reconstructed_prefabs_have_real_indexed_geometry_and_source_envelopes() {

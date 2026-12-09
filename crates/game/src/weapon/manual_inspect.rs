@@ -1,10 +1,11 @@
 //! Optional player-triggered inspection; never participates in combat state.
+use engine::math::{Matrix4x4, Quaternion, Vector3};
+
 use super::{
     WeaponKind,
     pac9_hands::{HandPose, source_poses},
     pac9_motion::ReloadPose,
 };
-use engine::math::{Matrix4x4, Quaternion, Vector3};
 
 /// Camera-local one-handed inspection, with a separately articulated support hand.
 #[derive(Debug, Clone, Copy, Default)]

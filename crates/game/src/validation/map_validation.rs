@@ -1,9 +1,7 @@
 //! Lightweight map connectivity regression checks over the engine's real collision boxes.
 //! No navigation AI, window, browser, shader pass or GPU is involved.
-use crate::{
-    mission::objects::MissionObjects,
-    world::{EXTRACTION, Level, RELAY_POSITIONS, START},
-};
+use std::path::Path;
+
 use anyhow::{Result, ensure};
 use engine::{
     math::Vector2,
@@ -13,7 +11,11 @@ use engine::{
     },
 };
 use serde::Serialize;
-use std::path::Path;
+
+use crate::{
+    mission::objects::MissionObjects,
+    world::{EXTRACTION, Level, RELAY_POSITIONS, START},
+};
 
 /// A sampled, grid-based route estimate, not a gameplay pathfinding instruction.
 #[derive(Debug, Serialize)]

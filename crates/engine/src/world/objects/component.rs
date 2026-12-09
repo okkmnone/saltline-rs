@@ -1,10 +1,11 @@
 //! Heterogeneous typed components and native, lifecycle-driven Rust behaviours.
 //! Objects own their components; this is intentionally not an ECS.
-use glam::Vec3;
 use std::{
     any::{Any, TypeId},
     collections::HashMap,
 };
+
+use glam::Vec3;
 
 use super::{events::EventQueue, hierarchy::GameObjectId, transform::Transform};
 
@@ -21,9 +22,11 @@ impl<T: Any> Component for T {
     fn as_any(&self) -> &dyn Any {
         self
     }
+
     fn as_any_mut(&mut self) -> &mut dyn Any {
         self
     }
+
     fn into_any(self: Box<Self>) -> Box<dyn Any> {
         self
     }
@@ -41,9 +44,11 @@ impl Resources {
             .and_then(|old| old.downcast::<T>().ok())
             .map(|boxed| *boxed)
     }
+
     pub fn get_resource<T: Any>(&self) -> Option<&T> {
         self.values.get(&TypeId::of::<T>())?.downcast_ref()
     }
+
     pub fn get_resource_mut<T: Any>(&mut self) -> Option<&mut T> {
         self.values.get_mut(&TypeId::of::<T>())?.downcast_mut()
     }
@@ -83,43 +88,55 @@ impl<'a> BehaviourContext<'a> {
             commands,
         }
     }
+
     pub const fn owner(&self) -> GameObjectId {
         self.owner
     }
+
     pub const fn delta_time(&self) -> f32 {
         self.delta_time
     }
+
     pub const fn transform(&self) -> &Transform {
         self.transform
     }
+
     pub fn transform_mut(&mut self) -> &mut Transform {
         self.transform
     }
+
     pub fn get_component<T: Component>(&self) -> Option<&T> {
         self.components
             .iter()
             .find_map(|value| value.as_ref().as_any().downcast_ref())
     }
+
     pub fn get_component_mut<T: Component>(&mut self) -> Option<&mut T> {
         self.components
             .iter_mut()
             .find_map(|value| value.as_mut().as_any_mut().downcast_mut())
     }
+
     pub fn get_resource<T: Any>(&self) -> Option<&T> {
         self.resources.get_resource::<T>()
     }
+
     pub fn get_resource_mut<T: Any>(&mut self) -> Option<&mut T> {
         self.resources.get_resource_mut::<T>()
     }
+
     pub fn destroy_self(&mut self) {
         self.commands.push(ObjectCommand::Destroy(self.owner));
     }
+
     pub fn destroy(&mut self, id: GameObjectId) {
         self.commands.push(ObjectCommand::Destroy(id));
     }
+
     pub fn set_active(&mut self, id: GameObjectId, active: bool) {
         self.commands.push(ObjectCommand::SetActive(id, active));
     }
+
     /// Emit a typed native event into the registered world queue.
     ///
     /// # Panics
@@ -129,6 +146,7 @@ impl<'a> BehaviourContext<'a> {
             .expect("register native event type before emitting")
             .push(event);
     }
+
     pub fn translate(&mut self, offset: Vec3) {
         self.transform.position += offset;
     }

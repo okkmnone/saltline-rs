@@ -4,12 +4,13 @@
 //! (41, -1.6, -9). This bounded, static PCG silhouette intentionally does not
 //! introduce a water simulation or expensive moving offshore reflections.
 
-use super::source_materials::{HULL_PAINT_ID, HULL_RED_ID};
 use engine::{
     assets::pcg::{GenerateAsset, GeneratedAsset, GenerationContext, Quality},
     math::Vector3,
     world::scene::{Color, Primitive, Surface},
 };
+
+use super::source_materials::{HULL_PAINT_ID, HULL_RED_ID};
 
 pub const SHIP_ORIGIN: Vector3 = Vector3::new(41.0, -1.6, -9.0);
 pub const SHIP_LENGTH: f32 = 63.0;
@@ -286,8 +287,9 @@ impl GenerateAsset for Kittiwake {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::{assets::pcg::generate, math::Matrix4x4, world::scene::Scene};
+
+    use super::*;
 
     #[test]
     fn source_accommodation_occupies_aft_datum_without_prototype_deck_raise() {

@@ -81,15 +81,19 @@ impl Bloom {
         }
         Self { down, up, steps }
     }
+
     pub fn view(&self) -> &wgpu::TextureView {
         &self.steps.last().expect("bloom pyramid").view
     }
+
     pub fn streak_source(&self) -> &wgpu::TextureView {
         &self.steps[2].view
     }
+
     pub fn metering_view(&self) -> &wgpu::TextureView {
         &self.steps[5].view
     }
+
     pub fn draw(&self, encoder: &mut wgpu::CommandEncoder) {
         for step in &self.steps {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -129,6 +133,7 @@ fn target(device: &wgpu::Device, size: (u32, u32)) -> wgpu::TextureView {
             format: wgpu::TextureFormat::Rgba16Float,
             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::RENDER_ATTACHMENT,
             view_formats: &[],
+            texture_binding_view_dimension: None,
         })
         .create_view(&Default::default())
 }

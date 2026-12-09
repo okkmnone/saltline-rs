@@ -1,4 +1,17 @@
 //! Gull aerial sentries and Hound walking drones; deterministic, cover-aware combat.
+use std::sync::Arc;
+
+use engine::{
+    assets::pcg::{GeneratedAsset, Quality, generate},
+    math::{Matrix4x4, Quaternion, Vector3},
+    world::{
+        navigation::NavigationGrid,
+        objects::{GameObjectId, Hurtbox},
+        physics::CollisionWorld,
+        scene::{Color, Instance, Primitive, Scene, Surface},
+    },
+};
+
 use super::{
     aiming::{GullAim, PlayerMotion},
     attack_cycle::{AttackCycle, AttackStage, random_fraction},
@@ -11,17 +24,6 @@ use super::{
     positioning::{FirePosition, HoundPatrol},
     pursuit::PursuitRoute,
 };
-use engine::{
-    assets::pcg::{GeneratedAsset, Quality, generate},
-    math::{Matrix4x4, Quaternion, Vector3},
-    world::{
-        navigation::NavigationGrid,
-        objects::{GameObjectId, Hurtbox},
-        physics::CollisionWorld,
-        scene::{Color, Instance, Primitive, Scene, Surface},
-    },
-};
-use std::sync::Arc;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum EnemyKind {
@@ -56,6 +58,7 @@ impl EnemyKind {
             }
         }
     }
+
     /// Reference-authored durability for the original two enemy classes.
     pub const fn health(self) -> f32 {
         match self {
@@ -63,12 +66,14 @@ impl EnemyKind {
             Self::Hound => 140.0,
         }
     }
+
     pub const fn shot_damage(self) -> f32 {
         match self {
             Self::Gull => 7.0,
             Self::Hound => 5.0,
         }
     }
+
     /// Source death behavior: Hounds remain as wrecks longer than fallen Gulls.
     pub const fn wreck_duration(self) -> f32 {
         match self {
@@ -177,6 +182,7 @@ impl EnemyModels {
             }),
         }
     }
+
     pub fn prefab(&self, kind: EnemyKind) -> EnemySkin {
         let index = if kind == EnemyKind::Gull { 0 } else { 1 };
         EnemySkin {
@@ -480,6 +486,7 @@ impl Enemy {
             flight: (kind == EnemyKind::Gull).then(|| GullFlight::new(at, shift)),
         }
     }
+
     /// Advance the Hound's presentation gait and emit audio on a planted step.
     pub fn take_step_event(
         &mut self,
@@ -756,6 +763,8 @@ pub(crate) fn try_fire(
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
     use engine::math::Vector2;
 
     use super::*;
@@ -766,7 +775,6 @@ mod tests {
         },
         world::Level,
     };
-    use std::sync::Arc;
 
     fn fixture() -> MissionObjects {
         MissionObjects::new(&Level::new())
@@ -1021,9 +1029,10 @@ mod tests {
 
     #[test]
     fn player_movement_behaviour_updates_observed_motion_without_teleport_spikes() {
-        use crate::actors::aiming::PlayerMotion;
         use engine::platform::input::Input;
         use winit::keyboard::KeyCode;
+
+        use crate::actors::aiming::PlayerMotion;
         let mut scene = fixture();
         scene
             .world
@@ -1852,8 +1861,9 @@ mod tests {
 
     #[test]
     fn hound_routes_around_wall_to_clear_firing_position() {
-        use crate::mission::behaviours::StaticNavigation;
         use engine::world::navigation::{GridBounds, NavigationGrid};
+
+        use crate::mission::behaviours::StaticNavigation;
         let mut scene = fixture();
         let start = Vector3::new(-4.0, 0.0, 0.0);
         let target = Vector3::new(4.0, 0.0, 0.0);

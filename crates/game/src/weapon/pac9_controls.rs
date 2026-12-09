@@ -1,11 +1,12 @@
 //! Remaining PAC-9 polymer selector/charging surfaces.
 //! All phosphate Rt()/Fi() controls are merged into the source CustomS mesh.
-use super::pac9_materials as mat;
 use engine::{
     assets::pcg::{GeneratedAsset, Quality},
     math::{Quaternion, Vector3},
     world::scene::Primitive,
 };
+
+use super::pac9_materials as mat;
 
 pub(super) fn build(model: &mut GeneratedAsset, quality: Quality) {
     if quality != Quality::Low {

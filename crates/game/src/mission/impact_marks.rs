@@ -1,10 +1,12 @@
 //! Bounded, persistent shot marks on the actual static contact plane.
-use super::impact_fx::ImpactSurface;
+use std::collections::VecDeque;
+
 use engine::{
     math::{Matrix3x3, Matrix4x4, Quaternion, Vector3},
     world::scene::{Color, Instance, Scene, Surface},
 };
-use std::collections::VecDeque;
+
+use super::impact_fx::ImpactSurface;
 
 const CAPACITY: usize = 160;
 

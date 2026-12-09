@@ -1,18 +1,6 @@
 //! Winit lifecycle and GPU initialization; game logic depends only on GameApp.
-use crate::{
-    error::{EngineError, Result},
-    platform::input::Input,
-    platform::window_layout::{MonitorRect, client_size, top_centered},
-    platform::{
-        audio::{AudioEvent, AudioOutput},
-        config::{Config, WindowMode},
-    },
-    presentation::diagnostics::FrameDiagnostics,
-    presentation::ui::Ui,
-    render::Renderer,
-    world::scene::{Camera, Scene},
-};
 use std::{sync::Arc, time::Instant};
+
 use winit::{
     application::ApplicationHandler,
     dpi::{PhysicalPosition, PhysicalSize},
@@ -20,6 +8,19 @@ use winit::{
     event_loop::{ActiveEventLoop, EventLoop},
     keyboard::{KeyCode, PhysicalKey},
     window::{CursorGrabMode, Fullscreen, Window, WindowAttributes, WindowId},
+};
+
+use crate::{
+    error::{EngineError, Result},
+    platform::{
+        audio::{AudioEvent, AudioOutput},
+        config::{Config, WindowMode},
+        input::Input,
+        window_layout::{MonitorRect, client_size, top_centered},
+    },
+    presentation::{diagnostics::FrameDiagnostics, ui::Ui},
+    render::Renderer,
+    world::scene::{Camera, Scene},
 };
 
 /// A platform-independent game plugged into the shared engine.
@@ -178,7 +179,7 @@ impl<G: GameApp> ApplicationHandler for Application<G> {
         let window = match event_loop.create_window(attrs) {
             Ok(w) => Arc::new(w),
             Err(e) => {
-                eprintln!("Window initialization failed: {e}");
+                log::error!("Window initialization failed: {e}");
                 event_loop.exit();
                 return;
             }
@@ -207,7 +208,7 @@ impl<G: GameApp> ApplicationHandler for Application<G> {
         match pollster::block_on(Renderer::new(window.clone(), &self.config)) {
             Ok(renderer) => self.graphics = Some(renderer),
             Err(e) => {
-                eprintln!("GPU initialization failed: {e}");
+                log::error!("GPU initialization failed: {e}");
                 event_loop.exit();
                 return;
             }
@@ -216,7 +217,7 @@ impl<G: GameApp> ApplicationHandler for Application<G> {
         self.audio = match AudioOutput::open() {
             Ok(audio) => Some(audio),
             Err(error) => {
-                eprintln!("Audio device unavailable; continuing without sound: {error}");
+                log::error!("Audio device unavailable; continuing without sound: {error}");
                 None
             }
         };
@@ -225,7 +226,7 @@ impl<G: GameApp> ApplicationHandler for Application<G> {
             && let Err(error) =
                 audio.play_music_loop_channels(samples, gain, self.game.background_music_channels())
         {
-            eprintln!("Background music unavailable: {error}");
+            log::error!("Background music unavailable: {error}");
         }
         if let Some(audio) = &mut self.audio
             && let Some(layers) = self.game.score_layers()
@@ -234,11 +235,12 @@ impl<G: GameApp> ApplicationHandler for Application<G> {
             if layers.len() <= gains.len()
                 && let Err(error) = audio.play_layered_score(layers, &gains[..layers.len()])
             {
-                eprintln!("Layered score unavailable: {error}");
+                log::error!("Layered score unavailable: {error}");
             }
         }
         self.frame_time = Instant::now();
     }
+
     fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
         if self.window.as_ref().is_none_or(|w| w.id() != id) {
             return;
@@ -321,12 +323,13 @@ impl<G: GameApp> ApplicationHandler for Application<G> {
                     gpu.render_scale(),
                 );
                 if let Err(error) = gpu.render(&scene, self.game.camera(), &ui) {
-                    eprintln!("Render failure: {error}");
+                    log::error!("Render failure: {error}");
                 }
             }
             self.input.end_frame();
         }
     }
+
     fn device_event(
         &mut self,
         _event_loop: &ActiveEventLoop,
@@ -339,6 +342,7 @@ impl<G: GameApp> ApplicationHandler for Application<G> {
             self.input.mouse_motion(x, y);
         }
     }
+
     fn about_to_wait(&mut self, _event_loop: &ActiveEventLoop) {
         if let Some(w) = &self.window {
             w.request_redraw();

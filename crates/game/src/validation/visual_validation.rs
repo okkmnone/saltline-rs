@@ -1,5 +1,18 @@
 //! CPU-only procedural visual-asset coverage for fast, browser-free iteration.
 //! Validates authored PCG material/geometry composition without a WGPU context.
+use std::path::Path;
+
+use anyhow::{Result, ensure};
+use engine::{
+    assets::pcg::{Quality, generate},
+    math::Vector3,
+    world::{
+        objects::SceneGeometry,
+        scene::{Scene, Surface},
+    },
+};
+use serde::Serialize;
+
 use crate::{
     mission::objects::MissionObjects,
     world::{
@@ -11,17 +24,6 @@ use crate::{
         warehouse_pcg::WarehouseFront,
     },
 };
-use anyhow::{Result, ensure};
-use engine::{
-    assets::pcg::{Quality, generate},
-    math::Vector3,
-    world::{
-        objects::SceneGeometry,
-        scene::{Scene, Surface},
-    },
-};
-use serde::Serialize;
-use std::path::Path;
 
 #[derive(Serialize)]
 struct RelayVisual {

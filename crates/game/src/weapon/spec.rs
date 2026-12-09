@@ -18,9 +18,11 @@ impl WeaponKind {
         Self::Dmr,
         Self::Sniper,
     ];
+
     pub const fn index(self) -> usize {
         self as usize
     }
+
     pub const fn from_slot(slot: usize) -> Option<Self> {
         match slot {
             0 => Some(Self::Smg),

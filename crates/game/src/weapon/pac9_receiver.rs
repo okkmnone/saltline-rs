@@ -1,10 +1,11 @@
 //! Source-profiled PAC-9 receiver shell; hardware is merged by source material.
-use super::pac9_materials as mat;
 use engine::{
     assets::pcg::{GeneratedAsset, Quality},
     math::{Matrix4x4, Quaternion, Vector3},
     world::scene::Primitive,
 };
+
+use super::pac9_materials as mat;
 
 pub(super) fn build(model: &mut GeneratedAsset, _quality: Quality) {
     // CustomF is the two browser xr() side shells, their actual apertures,

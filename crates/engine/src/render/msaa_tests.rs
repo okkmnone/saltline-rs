@@ -23,6 +23,7 @@ fn test_target(
                     wgpu::TextureUsages::TEXTURE_BINDING
                 },
             view_formats: &[],
+            texture_binding_view_dimension: None,
         })
         .create_view(&Default::default())
 }
@@ -36,17 +37,20 @@ fn draw_triangle(
     formats: Formats,
     samples: u32,
 ) {
-    let shader=device.create_shader_module(wgpu::ShaderModuleDescriptor{
-            label:Some("partial coverage regression"),
-            source:wgpu::ShaderSource::Wgsl(r#"
+    let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("partial coverage regression"),
+        source: wgpu::ShaderSource::Wgsl(
+            r#"
                 @vertex fn vs_main(@builtin(vertex_index) id:u32)->@builtin(position) vec4<f32>{
                     let p=array<vec2<f32>,3>(vec2<f32>(-1.0,-1.0),vec2<f32>(1.0,-1.0),vec2<f32>(-1.0,1.0))[id];
                     return vec4<f32>(p,0.25,1.0);
                 }
                 struct Out {@location(0) color:vec4<f32>,@location(1) linear:f32};
                 @fragment fn fs_main()->Out{return Out(vec4<f32>(1.0),0.25);}
-            "#.into())
-        });
+            "#
+            .into(),
+        ),
+    });
     let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
         label: Some("partial coverage pipeline"),
         layout: None,

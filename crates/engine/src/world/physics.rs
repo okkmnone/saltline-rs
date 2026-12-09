@@ -1,6 +1,7 @@
 //! Deterministic AABB broad-phase for characters, hitscan and cover.
-use super::scene::Surface;
 use glam::Vec3;
+
+use super::scene::Surface;
 
 #[derive(Debug, Clone, Copy)]
 pub struct Aabb {
@@ -25,6 +26,7 @@ impl Aabb {
             surface: Surface::DEFAULT,
         }
     }
+
     pub fn intersects_circle_xz(&self, center: Vec3, radius: f32, y0: f32, y1: f32) -> bool {
         if y1 <= self.min.y || y0 >= self.max.y {
             return false;
@@ -33,10 +35,12 @@ impl Aabb {
         let z = center.z.clamp(self.min.z, self.max.z);
         (center.x - x).powi(2) + (center.z - z).powi(2) < radius.powi(2)
     }
+
     pub fn ray(&self, origin: Vec3, direction: Vec3, max_distance: f32) -> Option<f32> {
         self.ray_contact(origin, direction, max_distance)
             .map(|hit| hit.distance)
     }
+
     /// Find the entry face of this box. Rays starting inside have a zero normal.
     pub fn ray_contact(
         &self,
@@ -103,6 +107,7 @@ impl CollisionWorld {
     pub fn add(&mut self, center: Vec3, size: Vec3) {
         self.add_surface(center, size, Surface::DEFAULT);
     }
+
     /// Register a solid with a surface response shared by static ray queries.
     pub fn add_surface(&mut self, center: Vec3, size: Vec3, surface: Surface) {
         self.boxes.push(Aabb {
@@ -110,12 +115,14 @@ impl CollisionWorld {
             ..Aabb::center_size(center, size)
         });
     }
+
     pub fn raycast(&self, origin: Vec3, direction: Vec3, max_distance: f32) -> Option<f32> {
         self.boxes
             .iter()
             .filter_map(|b| b.ray(origin, direction, max_distance))
             .reduce(f32::min)
     }
+
     /// Find the closest solid face and its surface response.
     pub fn raycast_contact(
         &self,
@@ -129,6 +136,7 @@ impl CollisionWorld {
             .filter_map(|b| b.ray_contact(origin, direction, max_distance))
             .min_by(|a, b| a.distance.total_cmp(&b.distance))
     }
+
     /// Return whether an unobstructed straight segment connects two points.
     /// This is shared by combat perception, future bots, and gameplay validation.
     pub fn line_of_sight(&self, from: Vec3, to: Vec3) -> bool {
@@ -140,11 +148,13 @@ impl CollisionWorld {
         self.raycast(from, displacement / distance, (distance - 0.05).max(0.0))
             .is_none()
     }
+
     pub fn blocked(&self, at: Vec3, radius: f32, height: f32) -> bool {
         self.boxes
             .iter()
             .any(|b| b.intersects_circle_xz(at, radius, at.y + 0.05, at.y + height))
     }
+
     /// Check whether a crouched character can extend to its standing height
     /// without intersecting any authored overhead AABB.
     pub fn has_headroom(

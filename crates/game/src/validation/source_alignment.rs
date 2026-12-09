@@ -1,12 +1,14 @@
 //! CPU-only browser-source contract check; no WebGL, browser or GPU execution.
+use std::path::Path;
+
+use anyhow::{Context, Result, ensure};
+use engine::{math::Vector3, platform::input::Input};
+use serde_json::{Value, json};
+
 use crate::{
     weapon::{Weapon, WeaponKind},
     world::{EXTRACTION, SOURCE_BOAT_ORIGIN, SOURCE_BOAT_YAW},
 };
-use anyhow::{Context, Result, ensure};
-use engine::{math::Vector3, platform::input::Input};
-use serde_json::{Value, json};
-use std::path::Path;
 
 const SOURCE_MARKERS: [(&str, &str); 28] = [
     (

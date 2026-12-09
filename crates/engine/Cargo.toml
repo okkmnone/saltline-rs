@@ -6,18 +6,21 @@ version.workspace = true
 
 [dependencies]
 ab_glyph = "0.2.32"
-bytemuck.workspace = true
+bytemuck = { version = "1.25.2", features = ["derive"] }
+clap = { workspace = true, features = ["derive"] }
 glam = { version = "0.34.3", features = ["serde", "bytemuck"] }
-naga = { version = "30.0.1", features = ["wgsl-in"] }
+log.workspace = true
+naga = { version = "31.0.1", features = ["wgsl-in"] }
 png = "0.18.1"
 pollster = "0.4"
 rand = "0.9.5"
 rand_chacha = "0.9.0"
 rodio = "0.23.0"
-ron = "0.12.2"
+ron.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 slotmap = "1.1.1"
+sysfont = "0.2.0"
 thiserror = "2.0.21"
-wgpu = { workspace = true, features = ["naga-ir"] }
+wgpu = { version = "31.0.1", features = ["naga-ir"] }
 winit = "0.30.13"

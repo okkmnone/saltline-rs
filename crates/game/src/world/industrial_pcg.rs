@@ -1,11 +1,12 @@
 //! Deterministic port-side structural hardware, authored as native PCG prefabs.
 //! Crane rigs and quay fittings are GameObject-owned visuals; physics stays static.
-use super::source_materials::PAINT_GREY_ID;
 use engine::{
     assets::pcg::{GenerateAsset, GeneratedAsset, GenerationContext, Quality},
     math::{Quaternion, Vector3},
     world::scene::{Color, Primitive, Surface},
 };
+
+use super::source_materials::PAINT_GREY_ID;
 
 const FRAME: Color = Color::rgb(0.82, 0.95, 1.12);
 const FRAME_SURFACE: Surface = Surface::source_material(PAINT_GREY_ID, 1.0);
@@ -395,8 +396,9 @@ impl GenerateAsset for QuayHardware {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::assets::pcg::generate;
+
+    use super::*;
 
     #[test]
     fn primary_crane_uses_source_square_portal_girders() {

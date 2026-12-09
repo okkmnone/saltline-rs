@@ -1,8 +1,9 @@
 //! Common PCG starter shapes and seeded scatter composition.
 //! A game's authored prefabs can implement the same GenerateAsset trait.
+use glam::{Mat4, Quat, Vec2, Vec3};
+
 use super::{GenerateAsset, GeneratedAsset, GenerationContext, Quality, materials::CommonMaterial};
 use crate::world::scene::Primitive;
-use glam::{Mat4, Quat, Vec2, Vec3};
 
 /// Reusable primitive-based starters with no mission, map or gameplay meaning.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

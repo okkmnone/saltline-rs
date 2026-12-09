@@ -559,8 +559,9 @@ impl GenerateAsset for DistantHarbor {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::assets::pcg::generate;
+
+    use super::*;
     #[test]
     fn external_source_classes_are_present_and_seeded_without_colliders() {
         let low = generate(&DistantHarbor, 90417, Quality::Low);

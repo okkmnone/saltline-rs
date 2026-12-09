@@ -1,5 +1,7 @@
 //! Offscreen screenshot capture using the same WGPU passes as the game window.
 //! Reads only our own render target; never captures the Windows desktop.
+use std::{fs, io::BufWriter, path::Path, time::Duration};
+
 use super::{
     graphics::{Graphics, make_depth},
     msaa,
@@ -10,7 +12,6 @@ use crate::{
     presentation::ui::Ui,
     world::scene::{Camera, Scene},
 };
-use std::{fs, io::BufWriter, path::Path, time::Duration};
 
 /// Native-resolution image capture without a window or desktop access.
 pub struct ScreenshotRenderer {
@@ -31,6 +32,7 @@ impl ScreenshotRenderer {
         )
         .await
     }
+
     /// Capture with an explicit world scale while retaining full-resolution text/UI.
     pub async fn with_scale(width: u32, height: u32, scale: f32) -> Result<Self, String> {
         Self::with_features(
@@ -50,6 +52,7 @@ impl ScreenshotRenderer {
     ) -> Result<Self, String> {
         Self::build(width, height, scale, features, None).await
     }
+
     /// WGPU image capture using the same quality/preset path as the real window.
     pub async fn with_graphic_quality(
         width: u32,
@@ -61,6 +64,7 @@ impl ScreenshotRenderer {
         features.ambient_occlusion = preset.ambient_occlusion;
         Self::build(width, height, preset.render_scale, features, Some(quality)).await
     }
+
     /// Bounded diagnostic comparison of the same preset with bloom off/on.
     pub async fn with_graphic_quality_bloom(
         width: u32,
@@ -136,6 +140,7 @@ impl ScreenshotRenderer {
             format,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
             view_formats: &[],
+            texture_binding_view_dimension: None,
         });
         let depth = make_depth(&device, width, height);
         let sampling = quality.map_or(msaa::Sampling::SINGLE, |q| {
@@ -146,7 +151,7 @@ impl ScreenshotRenderer {
             )
         });
         if let Some(q) = quality {
-            println!(
+            log::info!(
                 "MSAA requested {}, actual {}, depth replay {}, anisotropy {}",
                 q.preset().msaa_samples,
                 sampling.samples,
@@ -181,9 +186,11 @@ impl ScreenshotRenderer {
     pub fn set_motion_blur(&mut self, enabled: bool) {
         self.graphics.set_motion_blur(enabled);
     }
+
     pub fn adapter_name(&self) -> &str {
         &self.adapter_name
     }
+
     pub const fn dimensions(&self) -> (u32, u32) {
         (self.width, self.height)
     }
@@ -209,7 +216,7 @@ impl ScreenshotRenderer {
         self.graphics
             .device
             .poll(wgpu::PollType::Wait {
-                submission_index: Some(submission),
+                submission_index: submission,
                 timeout: Some(Duration::from_secs(15)),
             })
             .map_err(|e| format!("GPU screenshot poll: {e}"))?;

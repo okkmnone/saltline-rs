@@ -1,7 +1,8 @@
 //! Source edge-directed final AA and stateless camera-motion reprojection.
-use super::atmosphere::{bind, buf, draw, pipeline, target, tex};
-use crate::world::scene::Camera;
 use glam::Mat4;
+
+use super::atmosphere::{bind, buf, draw, pipeline, target, tex};
+use crate::{util, world::scene::Camera};
 
 fn shader(device: &wgpu::Device) -> wgpu::ShaderModule {
     device.create_shader_module(wgpu::ShaderModuleDescriptor {
@@ -35,9 +36,11 @@ impl MotionSettings {
             enabled: true,
         }
     }
+
     pub fn reset(&mut self) {
         self.previous = None;
     }
+
     pub fn update(&mut self, queue: &wgpu::Queue, camera: Camera, aspect: f32, time: f32) {
         let vp = camera.view_projection(aspect);
         let (previous, shutter) = self.previous.map_or((vp, 0.0), |(prev, t)| {
@@ -95,6 +98,7 @@ impl MotionPass {
             bind,
         }
     }
+
     pub fn draw(&self, encoder: &mut wgpu::CommandEncoder) {
         draw(encoder, &self.pipeline, &self.bind, &self.output, None);
     }
@@ -114,6 +118,7 @@ impl PostAaSettings {
             }),
         }
     }
+
     pub fn update(
         &self,
         queue: &wgpu::Queue,
@@ -151,7 +156,7 @@ impl PostAa {
             wgpu::TextureFormat::Rgba8Unorm,
             "encoded LDR and luma before FXAA",
         );
-        let entry = if format.is_srgb() {
+        let entry = if util::is_srgb(&format) {
             "fs_fxaa_srgb"
         } else {
             "fs_fxaa_unorm"
@@ -176,6 +181,7 @@ impl PostAa {
             bind,
         }
     }
+
     pub fn draw(&self, encoder: &mut wgpu::CommandEncoder, output: &wgpu::TextureView) {
         draw(encoder, &self.pipeline, &self.bind, output, None);
     }

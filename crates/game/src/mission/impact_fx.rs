@@ -1,9 +1,13 @@
 //! Short-lived, material-specific particles at the actual shot contact.
-use engine::math::{Matrix4x4, Quaternion, Vector3};
-use engine::world::scene::{Color, Instance, Primitive, Scene, Surface};
+use engine::{
+    math::{Matrix4x4, Quaternion, Vector3},
+    world::scene::{Color, Instance, Primitive, Scene, Surface},
+};
 
-use crate::audio::SoundCue;
-use crate::world::{container_pcg::SOURCE_CONTAINER_SURFACE, source_materials};
+use crate::{
+    audio::SoundCue,
+    world::{container_pcg::SOURCE_CONTAINER_SURFACE, source_materials},
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ImpactSurface {
@@ -164,9 +168,11 @@ impl ImpactParticle {
             self.age += dt;
         }
     }
+
     pub fn alive(self) -> bool {
         self.age < self.life
     }
+
     fn draw_metal(self, scene: &mut Scene, t: f32) {
         // Source E()/M(): additive stretched sprites, air drag and gravity.
         let fade = ((1.0 - t) / 0.55).clamp(0.0, 1.0);

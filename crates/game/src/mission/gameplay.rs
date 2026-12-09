@@ -1,33 +1,38 @@
 //! Saltline mission state machine, scripted waves, player combat and localized UI.
-use super::impact_fx::{ImpactParticle, ImpactSurface, burst};
-use super::impact_marks::ImpactMarks;
-use crate::presentation::tactical::{HudAction, TacticalUi};
-use crate::{
-    actors::player::Player,
-    actors::projectile::{BoltImpactKind, capsule_hit_fraction},
-    actors::{
-        awareness::EnemyMode,
-        enemies::{AttackKind, EnemyKind},
-    },
-    audio::{AudioEvent, SoundCue},
-    mission::behaviours::SimulationPhase,
-    mission::mission_events::GameEvent,
-    mission::objects::MissionObjects,
-    mission::relay::Relay,
-    presentation::strings,
-    weapon::{Weapon, WeaponCue, WeaponKind},
-    world::Level,
-};
-use engine::math::Vector3;
+use std::{cell::RefCell, collections::VecDeque};
+
 use engine::{
     assets::localization::Localization,
-    platform::input::Input,
-    platform::runtime::GameApp,
+    math::Vector3,
+    platform::{input::Input, runtime::GameApp},
     presentation::ui::Ui,
     world::scene::{Camera, Color, Primitive, Scene},
 };
-use std::{cell::RefCell, collections::VecDeque};
 use winit::{event::MouseButton, keyboard::KeyCode};
+
+use super::{
+    impact_fx::{ImpactParticle, ImpactSurface, burst},
+    impact_marks::ImpactMarks,
+};
+use crate::{
+    actors::{
+        awareness::EnemyMode,
+        enemies::{AttackKind, EnemyKind},
+        player::Player,
+        projectile::{BoltImpactKind, capsule_hit_fraction},
+    },
+    audio::{AudioEvent, SoundCue},
+    mission::{
+        behaviours::SimulationPhase, mission_events::GameEvent, objects::MissionObjects,
+        relay::Relay,
+    },
+    presentation::{
+        strings,
+        tactical::{HudAction, TacticalUi},
+    },
+    weapon::{Weapon, WeaponCue, WeaponKind},
+    world::Level,
+};
 
 const INTRO_SECONDS: f32 = 3.5;
 const SPAWN_STAGGER: f32 = 0.85;
@@ -174,6 +179,7 @@ impl Game {
     pub fn new() -> Self {
         Self::with_graphic_quality(engine::GraphicQuality::High)
     }
+
     pub fn with_graphic_quality(graphic_quality: engine::GraphicQuality) -> Self {
         let folder = std::path::Path::new("assets/langs");
         let localization = if folder.exists() {
@@ -227,30 +233,39 @@ impl Game {
     pub fn with_expanded_weapons() -> Self {
         Self::new()
     }
+
     pub fn player(&self) -> &Player {
         self.objects.player()
     }
+
     pub fn player_health(&self) -> f32 {
         self.objects.player_health().current()
     }
+
     pub fn player_alive(&self) -> bool {
         self.objects.player_health().alive()
     }
+
     pub fn weapon(&self) -> &Weapon {
         self.objects.weapon()
     }
+
     pub fn enemy_mode_counts(&self) -> [usize; 4] {
         self.objects.enemy_mode_counts()
     }
+
     pub fn enemy_count(&self) -> usize {
         self.objects.enemy_count()
     }
+
     pub fn relay(&self, index: usize) -> Relay {
         self.objects.relay(index)
     }
+
     pub fn cut_count(&self) -> usize {
         (0..3).filter(|&index| self.relay(index).cut).count()
     }
+
     pub fn all_cut(&self) -> bool {
         self.cut_count() == 3
     }
@@ -826,9 +841,11 @@ impl GameApp for Game {
             .map(Into::into)
             .collect()
     }
+
     fn sound_bank(&self) -> Option<&'static engine::platform::audio::SoundBank> {
         Some(crate::audio::bank())
     }
+
     fn audio_world(&self) -> Option<&engine::world::objects::ObjectWorld> {
         Some(&self.objects.world)
     }
@@ -935,9 +952,11 @@ impl GameApp for Game {
     fn allow_dynamic_resolution(&self) -> bool {
         self.graphic_quality != engine::GraphicQuality::Test
     }
+
     fn wants_mouse(&self) -> bool {
         matches!(self.phase, Phase::Playing)
     }
+
     fn camera(&self) -> Camera {
         if self.phase == Phase::Title {
             crate::presentation::title_camera::camera(self.phase_time)
@@ -945,6 +964,7 @@ impl GameApp for Game {
             self.objects.player().camera()
         }
     }
+
     fn draw(&self, scene: &mut Scene, ui: &mut Ui) {
         scene.environment_seconds = self.time + self.intro_weather_time;
         scene.reflection_plane_y = Some(0.0);
@@ -984,9 +1004,10 @@ impl GameApp for Game {
 
 #[cfg(test)]
 mod tests {
+    use engine::assets::localization::Lang;
+
     use super::*;
     use crate::weapon::WeaponKind;
-    use engine::assets::localization::Lang;
 
     fn step(game: &mut Game, input: &Input) {
         let dt = engine::platform::runtime::FIXED_TICK_SECONDS;
@@ -996,9 +1017,11 @@ mod tests {
 
     #[test]
     fn hound_hitscan_hurts_only_when_the_ray_reaches_the_player() {
-        use crate::{actors::enemies::Attack, mission::behaviours::StaticPhysics};
-        use engine::world::physics::CollisionWorld;
         use std::sync::Arc;
+
+        use engine::world::physics::CollisionWorld;
+
+        use crate::{actors::enemies::Attack, mission::behaviours::StaticPhysics};
 
         let mut game = Game::new();
         game.reset(true);
@@ -1331,12 +1354,14 @@ mod tests {
 
     #[test]
     fn hound_melee_windup_hits_once_then_pause_freezes_recovery() {
+        use std::sync::Arc;
+
+        use engine::world::physics::CollisionWorld;
+
         use crate::{
             actors::{awareness::EnemyMode, enemies::EnemyKind, hound_melee::MeleeStage},
             mission::behaviours::StaticPhysics,
         };
-        use engine::world::physics::CollisionWorld;
-        use std::sync::Arc;
         let mut game = Game::new();
         game.phase = Phase::Playing;
         let player = game.objects.player().pos;

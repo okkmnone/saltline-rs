@@ -136,6 +136,7 @@ impl SourcePose {
             squeeze: true,
         }
     }
+
     pub(super) const fn unsqueezed(rotation: Quaternion) -> Self {
         Self {
             rotation,

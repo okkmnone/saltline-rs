@@ -1,10 +1,12 @@
 //! Object-owned static collision geometry shared with native movement behaviours.
+use std::sync::Arc;
+
+use glam::{Mat4, Vec3};
+
 use super::super::{
     physics::{Aabb, CollisionWorld},
     scene::{Primitive, Scene, Surface},
 };
-use glam::{Mat4, Vec3};
-use std::sync::Arc;
 
 /// Share an immutable collision world across the scene and native behaviours.
 ///
@@ -20,6 +22,7 @@ impl CollisionGeometry {
             world: Arc::new(world),
         }
     }
+
     pub fn shared(world: Arc<CollisionWorld>) -> Self {
         Self { world }
     }
@@ -171,9 +174,10 @@ fn transform_bounds(bounds: Aabb, matrix: Mat4) -> Option<Aabb> {
 
 #[cfg(test)]
 mod collider_tests {
+    use glam::Quat;
+
     use super::*;
     use crate::world::scene::{Color, Surface};
-    use glam::Quat;
 
     #[test]
     fn from_scene_uses_each_primitive_not_a_single_blocking_bounds() {

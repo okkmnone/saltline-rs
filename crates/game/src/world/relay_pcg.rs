@@ -263,8 +263,9 @@ impl GenerateAsset for RelayCabinet {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::assets::pcg::generate;
+
+    use super::*;
 
     #[test]
     fn cabinet_is_seeded_and_has_budgeted_visual_fidelity() {

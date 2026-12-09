@@ -1,4 +1,6 @@
 //! Convert Saltline state into game-owned retained HUD, built with generic engine UI controls.
+use engine::{math::Vector3, presentation::ui::Ui};
+
 use crate::{
     mission::gameplay::{Game, Phase},
     presentation::{
@@ -7,7 +9,6 @@ use crate::{
     },
     world::{EXTRACTION, RELAY_POSITIONS},
 };
-use engine::{math::Vector3, presentation::ui::Ui};
 
 pub fn draw(game: &Game, ui: &mut Ui) {
     let tr = &game.localization;

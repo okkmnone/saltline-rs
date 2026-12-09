@@ -23,8 +23,6 @@ mod pac9_receiver;
 mod pac9_view;
 mod spec;
 
-pub use spec::{WEAPON_SPECS, WeaponKind, WeaponSpec};
-
 #[cfg(test)]
 use engine::world::scene::{Color, Primitive};
 use engine::{
@@ -39,6 +37,7 @@ use pac9_motion::{
     BoltMotion, EMPTY_BOLT_RELEASE_SECONDS, InspectMotion, JumpMotion, LookSway, ReloadPose,
     ShotKick, muzzle_flash_duration, reload_pose,
 };
+pub use spec::{WEAPON_SPECS, WeaponKind, WeaponSpec};
 use winit::keyboard::KeyCode;
 
 const PAC9_EMPTY_RELOAD_SECONDS: f32 = 2.72;
@@ -165,44 +164,57 @@ impl Weapon {
             manual_inspect: ManualInspect::default(),
         }
     }
+
     /// Enable the optional extra archetypes; the playable Saltline app enables all five.
     #[cfg(test)]
     pub(crate) fn model_complexity(&self) -> usize {
         self.models[self.selected.index()].len()
     }
+
     pub fn enable_expanded_weapons(&mut self) {
         self.expanded_weapons = true;
     }
+
     pub fn expanded_weapons(&self) -> bool {
         self.expanded_weapons
     }
+
     pub fn take_audio_cues(&mut self) -> Vec<WeaponCue> {
         std::mem::take(&mut self.audio_cues)
     }
+
     pub fn selected(&self) -> WeaponKind {
         self.selected
     }
+
     pub fn spec(&self) -> &'static WeaponSpec {
         WeaponSpec::for_kind(self.selected)
     }
+
     fn active(&self) -> &Magazine {
         &self.magazines[self.selected.index()]
     }
+
     fn active_mut(&mut self) -> &mut Magazine {
         &mut self.magazines[self.selected.index()]
     }
+
     pub fn ammo(&self) -> u32 {
         self.active().rounds
     }
+
     pub fn reserve(&self) -> u32 {
         self.active().reserve
     }
+
     pub fn reload_timer(&self) -> f32 {
         self.active().reload_timer
     }
+
     pub fn is_reloading(&self) -> bool {
         self.reload_timer() > 0.0
     }
+
     pub fn select(&mut self, kind: WeaponKind) -> bool {
         if kind == self.selected || (!self.expanded_weapons && kind != WeaponKind::Smg) {
             return false;
@@ -232,6 +244,7 @@ impl Weapon {
         }
         true
     }
+
     /// Advance source PAC-9 sprint readiness and its 0.18-second smoothstep sight transition.
     pub fn update_pac9_stance(&mut self, input: &Input, sprinting: bool, dt: f32) {
         if self.selected != WeaponKind::Smg || !dt.is_finite() || dt <= 0.0 {
@@ -252,6 +265,7 @@ impl Weapon {
             .update(input.look, self.pac9_ads_eased, dt);
         self.pac9_kick.advance(dt);
     }
+
     /// Return source PAC-9 weapon sight progress; other classes use Player ADS unchanged.
     pub fn aim_fraction(&self, player_ads: f32) -> f32 {
         if self.selected == WeaponKind::Smg {
@@ -260,12 +274,14 @@ impl Weapon {
             player_ads
         }
     }
+
     /// Advance camera-local breathing even while the deploy card blocks weapon input.
     pub fn advance_pac9_view_time(&mut self, dt: f32) {
         if self.selected == WeaponKind::Smg && dt.is_finite() && dt > 0.0 {
             self.pac9_view_time += dt;
         }
     }
+
     /// Animate the original PAC-9's first-person motion without shifting gameplay aim.
     pub fn update_pac9_view_bob(&mut self, speed: f32, grounded: bool, dt: f32) {
         if self.selected != WeaponKind::Smg || !dt.is_finite() || dt <= 0.0 || !speed.is_finite() {
@@ -281,6 +297,7 @@ impl Weapon {
             self.pac9_bob_phase += dt * (5.2 + speed * 1.55);
         }
     }
+
     fn pac9_view_bob(&self) -> (f32, f32) {
         if self.selected != WeaponKind::Smg {
             return (0.0, 0.0);
@@ -295,6 +312,7 @@ impl Weapon {
             * factor;
         (lateral, vertical)
     }
+
     /// Source dm() couples translational gait with small pitch/yaw/roll.
     fn pac9_gait_pose(&self, ads: f32) -> ReloadPose {
         if self.selected != WeaponKind::Smg {
@@ -314,18 +332,21 @@ impl Weapon {
             ),
         }
     }
+
     /// Apply source launch and impact camera-independent inertia to the PAC-9 only.
     pub fn update_pac9_jump(&mut self, vertical_velocity: f32, grounded: bool, dt: f32) {
         if self.selected == WeaponKind::Smg {
             self.pac9_jump.update(vertical_velocity, grounded, dt);
         }
     }
+
     /// Add a view-only firing kick, without spending combat RNG or changing authoritative aim.
     pub fn record_pac9_firing_kick(&mut self, ads: f32, crouching: bool) {
         if self.selected == WeaponKind::Smg {
             self.pac9_kick.on_shot(ads, crouching, self.shots);
         }
     }
+
     /// Advance source idle inspection unchanged unless the optional G action
     /// is requested. Manual inspection is shared by every weapon archetype.
     pub fn update_pac9_inspection(&mut self, input: &Input, speed: f32, dt: f32) {
@@ -409,6 +430,7 @@ impl Weapon {
             .into_iter()
             .any(|key| input.pressed(key))
     }
+
     /// Advance the original PAC-9's movement, ADS and bloom spread cone.
     pub fn update_spread(
         &mut self,
@@ -431,6 +453,7 @@ impl Weapon {
             - if crouching { 0.002 * (1.0 - ads) } else { 0.0 };
         self.pac9_spread = target + (self.pac9_spread - target) * (-18.0 * dt).exp();
     }
+
     /// The PAC-9 uses its own smoothed cone; optional weapon classes keep their tuning.
     pub fn shot_spread(&self, ads: f32) -> f32 {
         if self.selected == WeaponKind::Smg {
@@ -439,6 +462,7 @@ impl Weapon {
             self.spec().spread * (1.0 + self.shot_bloom * 0.9) * (1.0 - ads * 0.75)
         }
     }
+
     /// Sample the source PAC-9's uniform-area circular cone using two deterministic draws.
     pub fn shot_offsets(&self, angle_sample: f32, radius_sample: f32, ads: f32) -> (f32, f32) {
         let spread = self.shot_spread(ads);
@@ -453,6 +477,7 @@ impl Weapon {
             )
         }
     }
+
     /// Source PAC-9 burst recoil drops after nine shots, with ADS and crouch damping.
     pub fn recoil_impulse(&self, ads: f32, crouching: bool) -> f32 {
         if self.selected != WeaponKind::Smg {
@@ -462,6 +487,7 @@ impl Weapon {
         let burst = if self.pac9_burst <= 9 { 1.0 } else { 0.38 };
         0.0068 * stance * burst
     }
+
     /// View-only firing shake; direction and collision aim remain authoritative.
     pub fn firing_shake(&self, ads: f32, crouching: bool) -> f32 {
         if self.selected != WeaponKind::Smg {
@@ -470,6 +496,7 @@ impl Weapon {
         let stance = (1.0 - ads.clamp(0.0, 1.0) * 0.45) * if crouching { 0.85 } else { 1.0 };
         0.12 * stance
     }
+
     pub fn start_reload(&mut self) {
         self.manual_inspect.cancel();
         let spec = *self.spec();
@@ -489,6 +516,7 @@ impl Weapon {
             self.audio_cues.push(WeaponCue::ReloadStart);
         }
     }
+
     pub fn update(&mut self, input: &Input, dt: f32, allowed: bool) -> bool {
         for (slot, (key, keypad)) in [
             (KeyCode::Digit1, KeyCode::Numpad1),
@@ -615,6 +643,7 @@ impl Weapon {
         }
         fired
     }
+
     fn try_trigger(&mut self, input: &Input, allowed: bool) -> bool {
         if input.pressed(KeyCode::KeyR) {
             self.start_reload();
@@ -684,6 +713,7 @@ impl Weapon {
         .min(1.0);
         true
     }
+
     /// Shared gun-space pose used by both the instanced mesh and its surface GUI.
     fn manual_inspect_visible(&self, ads: f32, running: bool) -> bool {
         self.manual_inspect.active()

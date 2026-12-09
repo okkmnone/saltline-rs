@@ -1,7 +1,8 @@
 //! Optional source-style half-resolution shadowed scattering, before bloom.
+use wgpu::util::DeviceExt;
+
 use super::shadow::ShadowPass;
 use crate::world::scene::{Camera, ColorGrade};
-use wgpu::util::DeviceExt;
 
 pub(super) fn target(
     device: &wgpu::Device,
@@ -26,6 +27,7 @@ pub(super) fn target(
             format,
             usage,
             view_formats: &[],
+            texture_binding_view_dimension: None,
         })
         .create_view(&Default::default())
 }
@@ -302,6 +304,7 @@ impl Atmosphere {
             composite_binds,
         }
     }
+
     pub fn draw(&self, encoder: &mut wgpu::CommandEncoder, shadow: &ShadowPass, previous: usize) {
         for (i, s) in self.stages.iter().enumerate() {
             draw(
@@ -342,6 +345,7 @@ impl AtmosphereSettings {
             ao_taps: 12,
         }
     }
+
     pub fn update(
         &self,
         queue: &wgpu::Queue,
@@ -488,6 +492,7 @@ pub(super) mod tests {
         staging.unmap();
         result
     }
+
     #[test]
     #[ignore = "bounded 64x32 native WGPU source SSAO regression"]
     fn source_ao_darkens_contact_preserves_flat_surfaces() {

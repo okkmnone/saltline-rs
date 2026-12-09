@@ -41,6 +41,7 @@ impl Health {
             recovery: None,
         }
     }
+
     /// Enable standard regenerating FPS player health.
     ///
     /// # Panics
@@ -51,15 +52,19 @@ impl Health {
         self.recovery = Some(recovery);
         self
     }
+
     pub const fn current(&self) -> f32 {
         self.current
     }
+
     pub const fn maximum(&self) -> f32 {
         self.maximum
     }
+
     pub fn alive(&self) -> bool {
         self.current > 0.0
     }
+
     pub fn damage(&mut self, amount: f32) -> DamageResult {
         if !amount.is_finite() || amount <= 0.0 || !self.alive() {
             return DamageResult {
@@ -77,6 +82,7 @@ impl Health {
             killed: self.current == 0.0,
         }
     }
+
     /// Regenerate after the configured delay; defeating a component is final until reset.
     pub fn tick(&mut self, dt: f32) {
         if !dt.is_finite() || dt <= 0.0 || !self.alive() {
@@ -89,11 +95,13 @@ impl Health {
             self.current = (self.current + rule.units_per_second * dt).min(self.maximum);
         }
     }
+
     /// Reset an object for a new mission or reusable pool.
     pub fn restore_full(&mut self) {
         self.current = self.maximum;
         self.since_damage = 999.0;
     }
+
     /// Set health explicitly for game fixtures and scripted recovery.
     ///
     /// # Panics
@@ -137,6 +145,7 @@ impl Hurtbox {
             critical: None,
         }
     }
+
     /// Add a body region using the same local coordinates as the first sphere.
     ///
     /// # Panics
@@ -146,6 +155,7 @@ impl Hurtbox {
         self.body.push(HitSphere { offset, radius });
         self
     }
+
     /// Add a distinct weak-point region; bodies take ordinary damage.
     ///
     /// # Panics
@@ -156,9 +166,11 @@ impl Hurtbox {
         self.critical = Some((HitSphere { offset, radius }, multiplier));
         self
     }
+
     fn validate(offset: Vec3, radius: f32) {
         assert!(offset.is_finite() && radius.is_finite() && radius > 0.0);
     }
+
     /// Raycast this object's local regions, bounded by the nearer world occluder.
     ///
     /// The reported contact is the closest region. A weak point counts only

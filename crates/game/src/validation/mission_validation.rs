@@ -1,19 +1,23 @@
 //! Development-only end-to-end verification of Saltline mission transitions.
 //! This fixture positions the player near objectives, but executes every
 //! interaction through the same 60 Hz GameApp update loop as human gameplay.
-use crate::{
-    mission::gameplay::{Game, Phase},
-    mission::mission_events::GameEvent,
-    world::{EXTRACTION, RELAY_POSITIONS},
-};
+use std::path::Path;
+
 use anyhow::{Context, Result, ensure};
 use engine::{
     math::Vector3,
     testing::harness::{DEFAULT_CAPTURE_SIZE, HeadlessHarness},
 };
 use serde::Serialize;
-use std::path::Path;
 use winit::keyboard::KeyCode;
+
+use crate::{
+    mission::{
+        gameplay::{Game, Phase},
+        mission_events::GameEvent,
+    },
+    world::{EXTRACTION, RELAY_POSITIONS},
+};
 
 #[derive(Debug, Serialize)]
 struct StampedEvent {

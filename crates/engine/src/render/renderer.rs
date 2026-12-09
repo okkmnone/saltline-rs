@@ -1,4 +1,8 @@
 //! WGPU surface presentation; shared world and HUD passes reside in graphics.rs.
+use std::sync::Arc;
+
+use winit::window::Window;
+
 use super::{
     dynamic_resolution::DynamicResolution,
     graphics::{Graphics, make_depth},
@@ -8,10 +12,9 @@ use crate::{
     error::{EngineError, Result},
     platform::config::Config,
     presentation::ui::Ui,
+    util,
     world::scene::{Camera, Scene},
 };
-use std::sync::Arc;
-use winit::window::Window;
 
 /// Windowed rendering frontend. The same GPU passes are used for headless screenshots.
 pub struct Renderer {
@@ -51,7 +54,7 @@ impl Renderer {
             .formats
             .iter()
             .copied()
-            .find(wgpu::TextureFormat::is_srgb)
+            .find(util::is_srgb)
             .unwrap_or(caps.formats[0]);
         let size = window.inner_size();
         let config = wgpu::SurfaceConfiguration {
@@ -78,7 +81,7 @@ impl Renderer {
             quality.preset().msaa_samples,
         );
         if sampling.samples != quality.preset().msaa_samples.max(1) {
-            eprintln!(
+            log::error!(
                 "MSAA requested {}, actual {}",
                 quality.preset().msaa_samples,
                 sampling.samples
@@ -104,9 +107,11 @@ impl Renderer {
             dynamic_resolution_allowed: true,
         })
     }
+
     pub fn set_drawable_dpi(&mut self, dpi: f64) {
         self.graphics.set_drawable_dpi(dpi);
     }
+
     pub fn allow_dynamic_resolution(&mut self, allowed: bool) {
         if self.dynamic_resolution_allowed != allowed {
             self.dynamic_resolution_allowed = allowed;
@@ -115,18 +120,22 @@ impl Renderer {
             self.graphics.set_dynamic_scale(1.0);
         }
     }
+
     pub fn observe_frame_time(&mut self, seconds: f32) {
         if let Some(scale) = self.dynamic_resolution.observe(seconds) {
             self.graphics.set_dynamic_scale(scale);
         }
     }
+
     pub fn render_scale(&self) -> f32 {
         self.graphics
             .render_scale(self.config.width, self.config.height)
     }
+
     pub fn size(&self) -> (u32, u32) {
         (self.config.width, self.config.height)
     }
+
     pub fn resize(&mut self, width: u32, height: u32) {
         if width == 0 || height == 0 {
             return;
@@ -136,6 +145,7 @@ impl Renderer {
         self.surface.configure(&self.graphics.device, &self.config);
         self.depth = make_depth(&self.graphics.device, width, height);
     }
+
     pub fn render(&mut self, scene: &Scene, camera: Camera, ui: &Ui) -> Result<()> {
         let output = match self.surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(o)

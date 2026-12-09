@@ -1,10 +1,10 @@
 //! Universal procedural sound effects and short, original looping music.
 //! Synthesis is independent of games and hardware audio devices.
-use crate::platform::audio::{SoundBank, SoundId};
 use std::{f32::consts::TAU, sync::OnceLock};
 
 /// PCM sample rate re-exported from the platform mixer.
 pub use crate::platform::audio::SAMPLE_RATE;
+use crate::platform::audio::{SoundBank, SoundId};
 
 /// Broad UI/physics audio categories, not weapons, enemies or mission identities.
 #[repr(u16)]

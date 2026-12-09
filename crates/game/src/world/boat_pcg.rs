@@ -470,8 +470,9 @@ impl GenerateAsset for SourceBoat {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::assets::pcg::generate;
+
+    use super::*;
 
     #[test]
     fn source_boat_hull_is_a_curved_mesh_and_the_helm_is_open() {

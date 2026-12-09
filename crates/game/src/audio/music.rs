@@ -1,10 +1,11 @@
 //! Source Saltline score (G8/q8/X8/Y8/$8): five phase-aligned 100 BPM
 //! procedural instruments, independently peak-normalized as in the browser.
-use engine::platform::audio::SAMPLE_RATE;
 use std::{
     f32::consts::{PI, TAU},
     sync::OnceLock,
 };
+
+use engine::platform::audio::SAMPLE_RATE;
 const SR: usize = 32_000;
 const LEN: usize = 614_400;
 const SECONDS: f32 = 19.2;
@@ -55,6 +56,7 @@ impl Biquad {
             (1.0 - a) / d,
         ];
     }
+
     fn high(&mut self, hz: f32, q: f32) {
         self.low(hz, q);
         let c = (TAU * hz / SR as f32).cos();
@@ -63,6 +65,7 @@ impl Biquad {
         self.b[1] = -(1.0 + c) / d;
         self.b[2] = self.b[0];
     }
+
     fn step(&mut self, x: f32) -> f32 {
         let y = self.b[0] * x + self.z1;
         self.z1 = self.b[1] * x - self.b[3] * y + self.z2;

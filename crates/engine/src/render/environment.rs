@@ -1,8 +1,10 @@
 //! Prefilter an application sky into a right-handed cube-UV radiance atlas.
 
-use super::graphics::CameraUniform;
 use std::{mem::size_of, num::NonZeroU64};
+
 use wgpu::util::DeviceExt;
+
+use super::graphics::CameraUniform;
 
 const FACE_SIZE: u32 = 256;
 const MAX_MIP: i32 = 8;
@@ -101,6 +103,7 @@ fn hdr_texture(
         format: wgpu::TextureFormat::Rgba16Float,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
         view_formats: &[],
+        texture_binding_view_dimension: None,
     })
 }
 
@@ -443,6 +446,7 @@ impl EnvironmentLighting {
         self.encode_equirectangular_sampling_views(&mut encoder, &atlas_bind);
         queue.submit([encoder.finish()]);
     }
+
     /// Keep the material shader's existing texture interface and sampling cost.
     fn encode_equirectangular_sampling_views(
         &self,

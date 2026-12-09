@@ -1,5 +1,4 @@
 //! First-person movement and recovery tuned to the reference.
-use crate::world::{BOAT_DECK_CENTER, BOAT_DECK_SIZE, LADDER_BOAT, LADDER_SHORE, LADDER_X};
 use engine::{
     math::Vector3,
     platform::input::Input,
@@ -9,6 +8,8 @@ use engine::{
     },
 };
 use winit::keyboard::KeyCode;
+
+use crate::world::{BOAT_DECK_CENTER, BOAT_DECK_SIZE, LADDER_BOAT, LADDER_SHORE, LADDER_X};
 
 pub const EYE_HEIGHT: f32 = 1.68;
 const WALK: f32 = 3.8;
@@ -110,10 +111,12 @@ impl Player {
             climbing: false,
         }
     }
+
     /// Drain the movement-owned stride crossing once without a second gait clock.
     pub fn take_footstep(&mut self) -> bool {
         std::mem::take(&mut self.footstep_pending)
     }
+
     /// Gameplay aim ignores the camera's visual shake but includes recoil.
     pub fn aim_forward(&self) -> Vector3 {
         let pitch = (self.pitch + self.recoil_applied).clamp(-1.5, 1.5);
@@ -123,6 +126,7 @@ impl Player {
             -self.yaw.cos() * pitch.cos(),
         )
     }
+
     pub fn camera(&self) -> Camera {
         let collapse = self.death_seconds.map_or(0.0, |seconds| {
             let t = (seconds / DEATH_SETTLE_SECONDS).clamp(0.0, 1.0);
@@ -153,6 +157,7 @@ impl Player {
             fov: self.fov,
         }
     }
+
     /// Start a view-only death collapse; game objects and authored colliders stay fixed.
     pub fn begin_death(&mut self) {
         if self.death_seconds.is_none() {
@@ -160,6 +165,7 @@ impl Player {
             self.sprinting = false;
         }
     }
+
     /// Advance the original's 0.85-second side-fall independently of live movement.
     pub fn advance_death_camera(&mut self, dt: f32) {
         let Some(seconds) = self.death_seconds.as_mut() else {
@@ -175,6 +181,7 @@ impl Player {
         self.bob_strength *= (-10.0 * dt).exp();
         self.strafe_roll *= (-8.0 * dt).exp();
     }
+
     fn update_field_of_view(&mut self, dt: f32) {
         let default = BASE_FOV
             + if self.sprinting {
@@ -190,9 +197,11 @@ impl Player {
         };
         self.fov = target + (self.fov - target) * (-rate * dt).exp();
     }
+
     fn add_shake(&mut self, amount: f32) {
         self.shake_strength = (self.shake_strength + amount).clamp(0.0, 1.0);
     }
+
     /// Render-facing injury response; actual health belongs to the owner's Health component.
     pub fn on_damage(&mut self, amount: f32) {
         if amount > 0.0 {
@@ -200,12 +209,14 @@ impl Player {
             self.add_shake(0.22 + amount / 70.0);
         }
     }
+
     /// Add camera-only muzzle impulse without changing the player's physical aim.
     pub fn on_fire_shake(&mut self, strength: f32) {
         if strength.is_finite() && strength > 0.0 {
             self.add_shake(strength);
         }
     }
+
     /// Apply the reference's persistent aim kick and separately smoothed visual recoil.
     pub fn add_recoil(&mut self, pitch_impulse: f32) {
         if !pitch_impulse.is_finite() {
@@ -217,6 +228,7 @@ impl Player {
         self.recoil_hold = RECOIL_HOLD;
         self.recoil = 1.0;
     }
+
     /// One-shot fall impact, consumed by the owning GameObject's Health.
     pub fn take_landing_damage(&mut self) -> f32 {
         std::mem::take(&mut self.landing_damage)
@@ -260,6 +272,7 @@ impl Player {
         self.footstep_pending = false;
         true
     }
+
     pub fn update(&mut self, input: &Input, collisions: &CollisionWorld, dt: f32) {
         self.landing_damage = 0.0;
         self.camera_clock += dt;

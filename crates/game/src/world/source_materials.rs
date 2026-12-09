@@ -462,10 +462,11 @@ mod tests {
     #[test]
     fn all_29_source_family_translations_remain_in_docs_agent_not_runtime_assets() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-        let draft = std::fs::read_to_string(
-            root.join("../../docs-agent/saltline/reference-material/procedural-material-pcg-all-families-draft.wgsl"),
-        )
-        .expect("full family translation draft must stay outside runtime assets");
+        let draft =
+            std::fs::read_to_string(root.join(
+                "../../docs-agent/saltline/reference-material/procedural-material-pcg-all-families-draft.wgsl",
+            ))
+            .expect("full family translation draft must stay outside runtime assets");
         for family in 0..29 {
             assert!(
                 draft.contains(&format!("family=={family}u")),

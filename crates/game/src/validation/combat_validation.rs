@@ -1,5 +1,11 @@
 //! CPU-only deterministic combat-perception replay for agent-driven iteration.
 //! Exercises gunfire investigation, occlusion, engagement and loss of sight.
+use std::{path::Path, sync::Arc};
+
+use anyhow::{Result, ensure};
+use engine::{math::Vector3, world::physics::CollisionWorld};
+use serde::Serialize;
+
 use crate::{
     actors::{awareness::EnemyMode, enemies::EnemyKind},
     mission::{
@@ -8,10 +14,6 @@ use crate::{
     },
     world::Level,
 };
-use anyhow::{Result, ensure};
-use engine::{math::Vector3, world::physics::CollisionWorld};
-use serde::Serialize;
-use std::{path::Path, sync::Arc};
 
 const FRAME_DT: f32 = 1.0 / 60.0;
 

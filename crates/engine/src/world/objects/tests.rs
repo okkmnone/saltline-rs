@@ -1,10 +1,12 @@
 //! Object-model contract tests: identity, hierarchy, lifecycle and render composition.
+use std::{cell::RefCell, rc::Rc};
+
+use glam::{Mat4, Vec3};
+
 use super::{
     BehaviourContext, HierarchyError, NativeBehaviour, ObjectWorld, SceneGeometry, Transform,
 };
 use crate::world::scene::{Color, Scene};
-use glam::{Mat4, Vec3};
-use std::{cell::RefCell, rc::Rc};
 
 #[derive(Default)]
 struct Counter(u32);
@@ -19,9 +21,11 @@ impl NativeBehaviour for Probe {
             .expect("counter component")
             .0 += 1;
     }
+
     fn on_enable(&mut self, _ctx: &mut BehaviourContext<'_>) {
         self.events.borrow_mut().push("enable");
     }
+
     fn update(&mut self, ctx: &mut BehaviourContext<'_>) {
         self.events.borrow_mut().push("update");
         ctx.get_component_mut::<Counter>()
@@ -29,13 +33,16 @@ impl NativeBehaviour for Probe {
             .0 += 1;
         ctx.translate(Vec3::X * ctx.delta_time());
     }
+
     fn fixed_update(&mut self, ctx: &mut BehaviourContext<'_>) {
         self.events.borrow_mut().push("fixed_update");
         ctx.translate(Vec3::Y * ctx.delta_time());
     }
+
     fn on_disable(&mut self, _ctx: &mut BehaviourContext<'_>) {
         self.events.borrow_mut().push("disable");
     }
+
     fn on_destroy(&mut self, _ctx: &mut BehaviourContext<'_>) {
         self.events.borrow_mut().push("destroy");
     }

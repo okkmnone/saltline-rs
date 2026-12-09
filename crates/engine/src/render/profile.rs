@@ -40,6 +40,7 @@ impl RenderFeatures {
             },
         }
     }
+
     /// Keep future stage flags disabled until actual pipelines are implemented.
     /// Reject feature flags without an actual implementation.
     ///

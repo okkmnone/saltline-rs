@@ -1,11 +1,12 @@
 //! Source oR()/ib()/tv() industrial forklift, including the separate
 //! raised yard configuration and unloaded indoor configuration.
+use std::f32::consts::{FRAC_PI_2, TAU};
+
 use engine::{
     assets::pcg::{GenerateAsset, GeneratedAsset, GenerationContext, Quality},
     math::{Matrix4x4, Quaternion, Vector3},
     world::scene::{Color, MeshSource, MeshVertex, Primitive, Surface},
 };
-use std::f32::consts::{FRAC_PI_2, TAU};
 
 pub const FRONT_WHEEL_X: f32 = 0.22;
 pub const REAR_WHEEL_X: f32 = -1.10;
@@ -23,13 +24,13 @@ pub struct Forklift {
     pub number: u8,
 }
 impl Forklift {
-    pub const YARD: Self = Self {
-        lift: YARD_LIFT,
-        number: 12,
-    };
     pub const INDOOR: Self = Self {
         lift: 0.0,
         number: 7,
+    };
+    pub const YARD: Self = Self {
+        lift: YARD_LIFT,
+        number: 12,
     };
 }
 fn mesh() -> MeshSource {
@@ -1032,8 +1033,9 @@ fn label(a: &mut GeneratedAsset, text: &str, width: f32, height: f32) {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::assets::pcg::generate;
+
+    use super::*;
     #[test]
     fn source_forklift_geometry_and_raised_forks() {
         let low = generate(&Forklift::YARD, 6, Quality::Low);

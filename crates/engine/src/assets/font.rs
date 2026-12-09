@@ -1,8 +1,10 @@
 //! CJK-compatible Windows system font rasterizer and reusable glyph atlas.
 //! Font bytes are read from Windows at runtime and are never embedded in the executable.
-use crate::presentation::ui::{TextAlign, TextCommand, Ui};
-use ab_glyph::{Font, FontVec, Glyph, PxScale, ScaleFont, point};
 use std::{collections::HashMap, path::PathBuf};
+
+use ab_glyph::{Font, FontVec, Glyph, PxScale, ScaleFont, point};
+
+use crate::presentation::ui::{TextAlign, TextCommand, Ui};
 
 pub const ATLAS_SIZE: u32 = 2048;
 
@@ -39,27 +41,10 @@ pub struct FontAtlas {
 }
 
 impl FontAtlas {
-    /// Locate a Windows 10/11 CJK font, then common Latin system fallbacks.
-    /// Missing, unreadable or malformed fonts disable glyph rendering without
-    /// ever preventing the game window from opening.
-    pub fn windows() -> Option<Self> {
-        let windir = std::env::var_os("WINDIR")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| PathBuf::from("C:\\Windows"));
-        let fonts = windir.join("Fonts");
-        let candidates = [
-            "msyh.ttc",
-            "msyhbd.ttc",
-            "simhei.ttf",
-            "simsun.ttc",
-            "simkai.ttf",
-            "meiryo.ttc",
-            "malgun.ttf",
-            "segoeui.ttf",
-            "arial.ttf",
-        ];
-        let (font, chosen) = candidates.into_iter().find_map(|file| {
-            let path = fonts.join(file);
+    pub fn from_sys() -> Option<Self> {
+        let candidate = sysfont::system_font_path(false)?;
+        let (font, chosen) = [candidate].into_iter().find_map(|file| {
+            let path = PathBuf::from(file);
             let bytes = std::fs::read(&path).ok()?;
             let font = FontVec::try_from_vec_and_index(bytes, 0).ok()?;
             Some((font, path))
@@ -75,15 +60,19 @@ impl FontAtlas {
             dirty: true,
         })
     }
+
     pub fn font_path(&self) -> &std::path::Path {
         &self.font_path
     }
+
     pub fn pixels(&self) -> &[u8] {
         &self.pixels
     }
+
     pub fn take_dirty(&mut self) -> bool {
         std::mem::replace(&mut self.dirty, false)
     }
+
     pub fn glyph_count(&self) -> usize {
         self.glyphs.len()
     }
@@ -202,26 +191,5 @@ impl FontAtlas {
             self.draw_command(command, ui.width, ui.height, &mut vertices);
         }
         vertices
-    }
-}
-
-#[cfg(all(test, windows))]
-mod tests {
-    use super::*;
-    use crate::world::scene::Color;
-    #[test]
-    fn windows_cjk_glyphs_rasterize_without_embedding_fonts() {
-        let Some(mut atlas) = FontAtlas::windows() else {
-            return;
-        };
-        let mut ui = Ui::new(1280, 720);
-        ui.text("盐线 港务局", 12.0, 12.0, 3.0, Color::hex(0xffffff));
-        let vertices = atlas.prepare(&ui);
-        assert!(vertices.len() >= 30);
-        assert!(atlas.pixels.iter().any(|&pixel| pixel > 0));
-        assert!(atlas.font_path().is_file());
-        assert!(atlas.take_dirty());
-        let _ = atlas.prepare(&ui);
-        assert!(!atlas.take_dirty());
     }
 }

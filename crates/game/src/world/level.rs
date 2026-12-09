@@ -1,4 +1,6 @@
 //! Saltline Terminal: procedural port geometry authored as reusable engine primitives.
+use std::sync::Arc;
+
 use engine::{
     assets::pcg::{Quality, generate},
     math::{Matrix4x4, Quaternion, Vector3},
@@ -8,7 +10,6 @@ use engine::{
         scene::{Color, Primitive, Scene, Surface},
     },
 };
-use std::sync::Arc;
 
 pub const RELAY_POSITIONS: [Vector3; 3] = [
     Vector3::new(1.5, 0.0, 7.5),
@@ -327,6 +328,7 @@ impl Level {
     fn decorative(&mut self, center: Vector3, size: Vector3, color: Color) {
         self.geometry.cuboid(center, size, color);
     }
+
     fn material_decorative(
         &mut self,
         center: Vector3,
@@ -336,10 +338,12 @@ impl Level {
     ) {
         self.geometry.material_box(center, size, color, surface);
     }
+
     fn material_solid(&mut self, center: Vector3, size: Vector3, color: Color, surface: Surface) {
         self.geometry.material_box(center, size, color, surface);
         self.collision.add_surface(center, size, surface);
     }
+
     fn contact_shadow(&mut self, center: Vector3, span: Vector3) {
         self.geometry.add_surface(
             Primitive::Sphere,
@@ -350,6 +354,7 @@ impl Level {
             Surface::ASPHALT,
         );
     }
+
     fn terrain(&mut self) {
         self.geometry.add_surface(
             Primitive::CustomK,
@@ -382,9 +387,11 @@ impl Level {
         // Authored source painted lane lines and pedestrian striping are
         // emitted by YardDetails, not duplicated by terrain primitives.
     }
+
     fn fence(&mut self) {
-        use super::perimeter_pcg::{FENCE_RUNS, fence_panel};
         use Quaternion;
+
+        use super::perimeter_pcg::{FENCE_RUNS, fence_panel};
         let ordinary = fence_panel(false);
         let end = fence_panel(true);
         for (a, b) in FENCE_RUNS {
@@ -609,6 +616,7 @@ impl Level {
         self.collision
             .add_surface(center, x + z + Vector3::Y * size.y, Surface::STEEL);
     }
+
     fn warehouse(&mut self) {
         for (x, z) in [(-8.5, -15.4), (2.6, -15.4), (-3.5, -23.6), (8.6, -23.6)] {
             self.geometry.add_point_light(
@@ -792,6 +800,7 @@ impl Level {
             Surface::STEEL,
         );
     }
+
     fn quay(&mut self) {
         // Browser cb(): full quay deck, boat-station ladder, six mooring
         // bollards, longitudinal edge rails and timber/rubber wall fenders.
@@ -831,6 +840,7 @@ impl Level {
             0.5,
         );
     }
+
     fn props(&mut self) {
         let mast_fittings = super::light_mast::fittings();
         // Source hR()/fR()/cb() author nine lamp masts at these exact anchors.
@@ -939,6 +949,7 @@ impl Level {
         generate(&super::perimeter_pcg::GateControl, 1, self.pcg_quality)
             .instance(&mut self.geometry, Matrix4x4::IDENTITY);
     }
+
     fn source_prop_collision(
         &mut self,
         center: Vector3,
@@ -991,6 +1002,7 @@ impl Level {
             Surface::STEEL,
         );
     }
+
     /// Retain precisely the pre-V17 gameplay cover; visual machinery lives on GameObjects.
     fn forklift(&mut self, x: f32, z: f32) {
         use super::forklift_pcg::{YARD_LIFT, YARD_LOAD_Y, YARD_YAW};
@@ -1025,6 +1037,7 @@ impl Level {
             Surface::DEFAULT,
         );
     }
+
     fn spawn_points(&mut self) {
         let ground = [
             (-19.0, -1.4),

@@ -98,8 +98,9 @@ const fn kind_index(kind: EnemyKind) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::world::objects::ObjectWorld;
+
+    use super::*;
 
     fn owners(count: usize) -> Vec<GameObjectId> {
         let mut world = ObjectWorld::new();

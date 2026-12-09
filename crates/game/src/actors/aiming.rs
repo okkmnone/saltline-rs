@@ -63,6 +63,7 @@ impl GullAim {
             })
         .clamp(0.0, 1.0);
     }
+
     pub fn begin_burst(&mut self, rng: &mut u32) {
         self.lead = LEAD_MIN + (LEAD_MAX - LEAD_MIN) * random_fraction(rng);
     }

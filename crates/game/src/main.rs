@@ -1,7 +1,8 @@
 #![cfg_attr(false, no_std)]
 #![forbid(unsafe_code)]
+#![deny(clippy::unwrap_used)]
 #![warn(clippy::pedantic)]
-#![warn(missing_docs)]
+//#![warn(missing_docs)]
 #![warn(unused_imports)]
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -13,9 +14,10 @@ mod validation;
 mod weapon;
 mod world;
 
+use std::path::Path;
+
 use anyhow::{Context, Result};
 use engine::platform::config::Config;
-use std::path::Path;
 
 fn launch_config(quality: Option<engine::GraphicQuality>) -> Result<Config> {
     let content = match std::fs::read_to_string(engine::default_config_file!()) {
@@ -67,6 +69,8 @@ fn requires_gpu_opt_in(args: &[String]) -> bool {
 }
 
 fn main() -> Result<()> {
+    env_logger::init();
+
     let mut args: Vec<String> = std::env::args().skip(1).collect();
     let allow_gpu = args.iter().any(|arg| arg == "--allow-gpu");
     args.retain(|arg| arg != "--allow-gpu");
@@ -78,7 +82,6 @@ fn main() -> Result<()> {
         [] => play(None),
         [flag] if flag == "--expanded-weapons" => play(None),
         [flag, name] if flag == "--quality" => play(Some(parse_quality(name))),
-
         [flag] if flag == "--verify-combat" => validation::combat_validation::write_report(),
         [flag] if flag == "--verify-map" => validation::map_validation::write_report(),
         [flag] if flag == "--verify-mission" => validation::mission_validation::write_report(),

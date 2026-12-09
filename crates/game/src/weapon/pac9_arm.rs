@@ -1,13 +1,14 @@
 //! Source Vv() right-arm mount and glove assembly.
-use super::{
-    pac9_fingers::{FINGERS, INDEX_FIRE_POSE, INDEX_REST_POSE, RIGHT_FINGER_POSES, source_joints},
-    pac9_forearm::{WRIST_PIVOT, local_direction, right_rotation},
-    pac9_materials as mat,
-};
 use engine::{
     assets::pcg::{GeneratedAsset, Quality},
     math::{Matrix4x4, Quaternion, Vector3},
     world::scene::{Primitive, Scene},
+};
+
+use super::{
+    pac9_fingers::{FINGERS, INDEX_FIRE_POSE, INDEX_REST_POSE, RIGHT_FINGER_POSES, source_joints},
+    pac9_forearm::{WRIST_PIVOT, local_direction, right_rotation},
+    pac9_materials as mat,
 };
 
 const THUMB_BASE: Vector3 = Vector3::new(-0.028, -0.007, -0.014);
@@ -122,8 +123,7 @@ pub(super) fn draw_index(scene: &mut Scene, weapon: Matrix4x4, trigger: f32) {
 
 #[cfg(test)]
 mod tests {
-    use super::super::pac9_forearm::RIGHT_SOURCE_DIRECTION;
-    use super::*;
+    use super::{super::pac9_forearm::RIGHT_SOURCE_DIRECTION, *};
 
     #[test]
     fn source_right_arm_mount_matches_browser_group_and_forearm_pivot() {

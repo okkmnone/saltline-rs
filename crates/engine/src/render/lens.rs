@@ -1,10 +1,12 @@
 //! Source lens dirt generated once, and two separable anamorphic filters.
+use std::cell::Cell;
+
+use wgpu::util::DeviceExt;
+
 use super::{
     atmosphere::{bind, buf, draw, pipeline, target, tex},
     bloom::Bloom,
 };
-use std::cell::Cell;
-use wgpu::util::DeviceExt;
 pub(super) struct Lens {
     pub dirt: wgpu::TextureView,
     pub streak: wgpu::TextureView,
@@ -111,6 +113,7 @@ impl Lens {
             generated: Cell::new(false),
         }
     }
+
     pub fn draw(&self, encoder: &mut wgpu::CommandEncoder, previous: usize) {
         if !self.generated.replace(true) {
             draw(

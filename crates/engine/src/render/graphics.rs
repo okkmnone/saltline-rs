@@ -1,4 +1,8 @@
 //! Shared graphics backend used by the native window and GPU screenshot harness.
+use std::{borrow::Cow, mem::size_of, sync::Arc};
+
+use wgpu::util::DeviceExt;
+
 use super::{
     environment::{CUBE_UV_WGSL, EnvironmentLighting},
     graph::{RenderGraph, Stage},
@@ -20,8 +24,6 @@ use crate::{
         VisualAssets,
     },
 };
-use std::{borrow::Cow, mem::size_of, sync::Arc};
-use wgpu::util::DeviceExt;
 
 /// One generic shader program per pass, reused for initialization and fallback.
 const DEFAULT_WORLD_SHADER: &str = include_str!("../shaders/world.wgsl");
@@ -364,15 +366,19 @@ impl Graphics {
             graph: RenderGraph::for_features(features),
         }
     }
+
     pub fn render_scale(&self, width: u32, height: u32) -> f32 {
         self.resolution.effective_scale(width, height)
     }
+
     pub fn set_drawable_dpi(&mut self, dpi: f64) {
         self.resolution.set_drawable_dpi(dpi);
     }
+
     pub fn set_dynamic_scale(&mut self, scale: f32) {
         self.resolution.set_dynamic_scale(scale);
     }
+
     /// Switch between game-defined visuals and out-of-the-box PCG defaults.
     /// Content is cached by shared pack identity; neither path knows gameplay.
     fn ensure_visual_assets(&mut self, scene: &Scene) {
@@ -1499,6 +1505,7 @@ fn sky_noise_bind_group(
         format: wgpu::TextureFormat::Rgba8Unorm,
         usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
         view_formats: &[],
+        texture_binding_view_dimension: None,
     });
     let fallback = [128_u8, 128, 128, 255];
     let bytes = source.map_or(fallback.as_slice(), |image| image.pixels.as_slice());
@@ -1617,6 +1624,7 @@ fn ground_mask_resources(
         format: wgpu::TextureFormat::Rgba8Unorm,
         usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
         view_formats: &[],
+        texture_binding_view_dimension: None,
     });
     let mut current =
         source.map_or_else(|| vec![128_u8, 128, 128, 128], |image| image.pixels.clone());
@@ -1999,6 +2007,7 @@ pub(super) fn make_depth(device: &wgpu::Device, width: u32, height: u32) -> wgpu
             format: wgpu::TextureFormat::Depth24Plus,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
+            texture_binding_view_dimension: None,
         })
         .create_view(&wgpu::TextureViewDescriptor::default())
 }

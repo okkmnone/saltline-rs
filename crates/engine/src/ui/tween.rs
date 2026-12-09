@@ -44,10 +44,12 @@ impl TweenInfo {
             direction,
         }
     }
+
     pub const fn with_delay(mut self, delay: f32) -> Self {
         self.delay = delay;
         self
     }
+
     pub const fn repeat(mut self, repeat_count: u32, reverses: bool) -> Self {
         self.repeat_count = repeat_count;
         self.reverses = reverses;
@@ -75,6 +77,7 @@ impl TweenValue {
             Self::Opacity(_) => Property::Opacity,
         }
     }
+
     fn from_node(tree: &GuiTree, id: NodeId, property: Property) -> Option<Self> {
         let node = tree.get_node(id);
         match property {
@@ -89,6 +92,7 @@ impl TweenValue {
             },
         }
     }
+
     fn apply(self, tree: &mut GuiTree, id: NodeId) {
         match self {
             Self::Position(value) => tree.set_position(id, value),
@@ -109,6 +113,7 @@ impl TweenValue {
             }
         }
     }
+
     fn lerp(self, goal: Self, t: f32) -> Self {
         match (self, goal) {
             (Self::Position(a), Self::Position(b)) => Self::Position(lerp_udim2(a, b, t)),
@@ -206,14 +211,17 @@ impl TweenService {
         });
         true
     }
+
     /// Cancel animation of one property without modifying its current value.
     pub fn cancel(&mut self, node: NodeId, property: TweenValue) {
         self.active
             .retain(|item| item.node != node || item.target.property() != property.property());
     }
+
     pub fn is_playing(&self) -> bool {
         !self.active.is_empty()
     }
+
     pub fn advance(&mut self, tree: &mut GuiTree, dt: f32) {
         if !dt.is_finite() || dt < 0.0 {
             return;
@@ -251,11 +259,13 @@ impl TweenService {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ui::{
-        layout::Style,
-        tree::{Frame, GuiNode},
+    use crate::{
+        ui::{
+            layout::Style,
+            tree::{Frame, GuiNode},
+        },
+        world::scene::Color,
     };
-    use crate::world::scene::Color;
 
     #[test]
     fn tween_service_matches_eased_time_and_is_frame_rate_independent() {

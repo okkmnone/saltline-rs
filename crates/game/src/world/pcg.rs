@@ -171,8 +171,9 @@ fn ropes_and_cables(asset: &mut GeneratedAsset, ctx: &mut GenerationContext) {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::assets::pcg::{Quality, generate};
+
+    use super::*;
     #[test]
     fn painted_apron_is_not_duplicated_by_raised_pcg_marking_boxes() {
         let generated = generate(&YardDetails, 991, Quality::Low);

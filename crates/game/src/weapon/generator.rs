@@ -1,10 +1,11 @@
 //! Procedural weapon receivers, barrels, optics and furniture generated from class specs.
-use super::spec::WeaponKind;
 use engine::{
     assets::pcg::{GenerateAsset, GeneratedAsset, GenerationContext, Quality},
     math::{Quaternion, Vector3},
     world::scene::{Color, Primitive, Surface},
 };
+
+use super::spec::WeaponKind;
 
 pub struct WeaponGenerator {
     pub kind: WeaponKind,
@@ -410,8 +411,9 @@ impl GenerateAsset for WeaponGenerator {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::assets::pcg::generate;
+
+    use super::*;
     #[test]
     fn each_class_generates_reusable_geometry() {
         for kind in WeaponKind::ALL {

@@ -54,6 +54,7 @@ impl Localization {
         let en = fs::read_to_string(dir.join(Lang::En_Us.file_name()))?;
         Self::from_sources(&en)
     }
+
     pub fn from_sources(en: &str) -> Result<Self, LocalizationError> {
         let english: BTreeMap<String, String> = ron::de::from_str(en)?;
         Ok(Self {
@@ -61,9 +62,11 @@ impl Localization {
             catalogs: [english],
         })
     }
+
     pub fn active(&self) -> Lang {
         self.active
     }
+
     pub fn set_lang(&mut self, lang: Lang) {
         self.active = lang;
     }
@@ -81,6 +84,7 @@ impl Localization {
             .get(key)
             .unwrap_or_else(|| panic!("Missing localization key: {key}"))
     }
+
     pub fn render(&self, key: &str, args: &[(&str, &str)]) -> String {
         let mut value = self.text(key).to_owned();
         for (token, replacement) in args {

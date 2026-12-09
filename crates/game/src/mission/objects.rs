@@ -1,4 +1,23 @@
 //! Mission GameObjects: shared level geometry, player root and modular relay actors.
+use std::sync::Arc;
+
+use engine::{
+    assets::pcg::{Quality, generate},
+    math::{Matrix4x4, Quaternion, Vector2, Vector3},
+    platform::input::Input,
+    world::{
+        navigation::{GridBounds, NavigationGrid},
+        objects::{
+            CollisionGeometry, GameObjectId, Health, HoldInteraction, HoldInteractionBehaviour,
+            Hurtbox, InteractionCompleted, InteractionFrame, InteractionSettings, ObjectWorld,
+            ProximityFrame, ProximityReached, ProximityTrigger, ProximityTriggerBehaviour,
+            Recovery, SceneGeometry, Transform,
+        },
+        scene::{Color, Scene},
+        scenes::{SceneId, SceneManager, SceneRole},
+    },
+};
+
 use super::{
     behaviours::{
         FrameInput, IncomingAttacks, PlayerMovementBehaviour, PlayerPosition,
@@ -30,23 +49,6 @@ use crate::{
         warehouse_pcg::WarehouseFront,
     },
 };
-use engine::{
-    assets::pcg::{Quality, generate},
-    math::{Matrix4x4, Quaternion, Vector2, Vector3},
-    platform::input::Input,
-    world::{
-        navigation::{GridBounds, NavigationGrid},
-        objects::{
-            CollisionGeometry, GameObjectId, Health, HoldInteraction, HoldInteractionBehaviour,
-            Hurtbox, InteractionCompleted, InteractionFrame, InteractionSettings, ObjectWorld,
-            ProximityFrame, ProximityReached, ProximityTrigger, ProximityTriggerBehaviour,
-            Recovery, SceneGeometry, Transform,
-        },
-        scene::{Color, Scene},
-        scenes::{SceneId, SceneManager, SceneRole},
-    },
-};
-use std::sync::Arc;
 
 /// Owns named game objects, their components and behaviour lifecycle.
 ///
@@ -74,6 +76,7 @@ impl MissionObjects {
     pub fn new(level: &Level) -> Self {
         Self::with_quality(level, Quality::High)
     }
+
     pub fn with_quality(level: &Level, quality: Quality) -> Self {
         let mut world = ObjectWorld::new();
         let map = world.spawn("Saltline Port");
@@ -332,6 +335,7 @@ impl MissionObjects {
             pcg_quality: quality,
         }
     }
+
     /// Keep the port backdrop loaded while replacing mission actors with the title screen.
     pub fn enter_title(&mut self) {
         self.scenes
@@ -352,18 +356,23 @@ impl MissionObjects {
     pub fn cargo_ids(&self) -> &[GameObjectId] {
         &self.cargo_objects
     }
+
     pub fn warehouse_visual_id(&self) -> GameObjectId {
         self.warehouse_visual
     }
+
     pub fn forklift_ids(&self) -> &[GameObjectId; 1] {
         &self.forklift_objects
     }
+
     pub fn crane_ids(&self) -> &[GameObjectId; 1] {
         &self.crane_objects
     }
+
     pub fn quay_hardware_id(&self) -> GameObjectId {
         self.quay_hardware
     }
+
     /// Native bolt GameObjects live under one small mission-owned parent.
     pub fn bolt_ids(&self) -> Vec<GameObjectId> {
         self.world
@@ -372,6 +381,7 @@ impl MissionObjects {
             .children()
             .to_vec()
     }
+
     pub fn spawn_gull_bolt(
         &mut self,
         start: Vector3,
@@ -391,6 +401,7 @@ impl MissionObjects {
         object.add_behaviour(GullBoltBehaviour);
         Some(id)
     }
+
     pub fn shell_ids(&self) -> Vec<GameObjectId> {
         self.world
             .get(self.shells_root)
@@ -398,6 +409,7 @@ impl MissionObjects {
             .children()
             .to_vec()
     }
+
     pub fn spawn_shell_casing(
         &mut self,
         position: Vector3,
@@ -430,9 +442,11 @@ impl MissionObjects {
         object.add_behaviour(ShellCasingBehaviour);
         Some(id)
     }
+
     pub fn take_shell_bounces(&mut self) -> Vec<ShellBounce> {
         self.world.drain_events::<ShellBounce>()
     }
+
     pub fn tick_projectiles(&mut self, dt: f32) {
         let target = PlayerBoltTarget {
             crouching: self.player().crouching,
@@ -443,15 +457,19 @@ impl MissionObjects {
             .insert_resource(PlayerPosition(self.player().pos));
         self.tick_phase(SimulationPhase::Projectiles, dt);
     }
+
     pub fn take_bolt_impacts(&mut self) -> Vec<BoltImpact> {
         self.world.drain_events::<BoltImpact>()
     }
+
     pub fn take_bolt_whizzes(&mut self) -> Vec<BoltWhiz> {
         self.world.drain_events::<BoltWhiz>()
     }
+
     pub fn take_enemy_steps(&mut self) -> Vec<EnemyStep> {
         self.world.drain_events::<EnemyStep>()
     }
+
     #[cfg(test)]
     pub fn set_projectile_collision_for_test(
         &mut self,
@@ -459,6 +477,7 @@ impl MissionObjects {
     ) {
         self.world.insert_resource(StaticPhysics(Arc::new(physics)));
     }
+
     /// Children of the Enemy Director own all mutable enemy state.
     pub fn enemy_ids(&self) -> Vec<GameObjectId> {
         self.world
@@ -467,12 +486,15 @@ impl MissionObjects {
             .children()
             .to_vec()
     }
+
     pub fn enemy(&self, id: GameObjectId) -> Option<&Enemy> {
         self.world.get_component::<Enemy>(id)
     }
+
     pub fn enemy_mut(&mut self, id: GameObjectId) -> Option<&mut Enemy> {
         self.world.get_component_mut::<Enemy>(id)
     }
+
     pub fn enemy_count(&self) -> usize {
         self.enemy_ids()
             .iter()
@@ -483,6 +505,7 @@ impl MissionObjects {
             })
             .count()
     }
+
     pub fn enemy_mode_counts(&self) -> [usize; 4] {
         let mut counts = [0; 4];
         for id in self.enemy_ids() {
@@ -506,6 +529,7 @@ impl MissionObjects {
         }
         counts
     }
+
     pub fn spawn_enemy(&mut self, kind: EnemyKind, at: Vector3) -> Option<GameObjectId> {
         if self.enemy_count() >= 9 {
             return None;
@@ -530,6 +554,7 @@ impl MissionObjects {
         object.add_behaviour(EnemyActorBehaviour);
         Some(id)
     }
+
     pub fn spawn_reinforcement(
         &mut self,
         kind: EnemyKind,
@@ -543,6 +568,7 @@ impl MissionObjects {
             .hear(at, reported);
         Some(id)
     }
+
     pub fn alert_enemies(&mut self, at: Vector3, radius: f32) {
         for id in self.enemy_ids() {
             if !self
@@ -560,12 +586,14 @@ impl MissionObjects {
             }
         }
     }
+
     pub fn enemy_rand(&mut self) -> f32 {
         self.world
             .get_resource_mut::<CombatRng>()
             .expect("combat random")
             .next_f32()
     }
+
     /// Apply already-resolved damage to a named actor's Health component.
     pub fn damage_enemy(
         &mut self,
@@ -589,6 +617,7 @@ impl MissionObjects {
         }
         result.killed
     }
+
     /// Select a nearest body/weakpoint collision from object-owned Hurtbox components.
     pub fn hit_enemy(
         &mut self,
@@ -637,6 +666,7 @@ impl MissionObjects {
             kind,
         })
     }
+
     pub fn draw_enemies(&self, scene: &mut Scene) {
         for id in self.enemy_ids() {
             if let Some(enemy) = self.enemy(id)
@@ -652,10 +682,12 @@ impl MissionObjects {
             }
         }
     }
+
     /// Update human location in the mission's typed scene resources.
     pub fn update_enemy_position(&mut self, player: Vector3) {
         self.world.insert_resource(PlayerPosition(player));
     }
+
     pub fn relay(&self, index: usize) -> Relay {
         Relay::from(
             self.world
@@ -663,6 +695,7 @@ impl MissionObjects {
                 .expect("Relay must have native HoldInteraction component"),
         )
     }
+
     /// Resolve focus against the actual child GameObject transforms and rules.
     /// Explicit relay ownership, not a global ECS component query.
     pub fn focused_relay(
@@ -684,6 +717,7 @@ impl MissionObjects {
             )
         })
     }
+
     /// Drain exactly-once native completion events and convert known object IDs
     /// back to game-specific relay indices for the mission director.
     pub fn completed_relays(&mut self) -> Vec<usize> {
@@ -693,16 +727,19 @@ impl MissionObjects {
             .filter_map(|event| self.relays.iter().position(|id| *id == event.owner))
             .collect()
     }
+
     pub fn player_health(&self) -> &Health {
         self.world
             .get_component::<Health>(self.player_id())
             .expect("Player must have Health")
     }
+
     pub fn player_health_mut(&mut self) -> &mut Health {
         self.world
             .get_component_mut::<Health>(self.player_id())
             .expect("Player must have Health")
     }
+
     /// Health and visual injury are separate components owned by the Player GameObject.
     pub fn damage_player(&mut self, amount: f32) -> bool {
         let result = self.player_health_mut().damage(amount);
@@ -711,26 +748,31 @@ impl MissionObjects {
         }
         result.killed
     }
+
     pub fn player(&self) -> &Player {
         self.world
             .get_component::<Player>(self.player_id())
             .expect("Player component must exist while mission is active")
     }
+
     pub fn player_mut(&mut self) -> &mut Player {
         self.world
             .get_component_mut::<Player>(self.player_id())
             .expect("Player component must exist while mission is active")
     }
+
     pub fn weapon(&self) -> &Weapon {
         self.world
             .get_component::<Weapon>(self.player_id())
             .expect("Weapon component must exist on the Player game object")
     }
+
     pub fn weapon_mut(&mut self) -> &mut Weapon {
         self.world
             .get_component_mut::<Weapon>(self.player_id())
             .expect("Weapon component must exist on the Player game object")
     }
+
     pub fn reset(&mut self) {
         *self.player_mut() = Player::new();
         self.player_health_mut().restore_full();
@@ -770,6 +812,7 @@ impl MissionObjects {
         self.world.insert_resource(CombatTokens::default());
         self.world.insert_resource(PlayerMotion::default());
     }
+
     pub fn update_player(&mut self, position: Vector3) {
         self.world
             .get_mut(self.player_id())
@@ -777,9 +820,11 @@ impl MissionObjects {
             .transform
             .position = position;
     }
+
     pub fn prepare_frame(&mut self, input: &Input) {
         self.world.insert_resource(FrameInput(input.clone()));
     }
+
     pub fn static_physics(&self) -> &engine::world::physics::CollisionWorld {
         &self
             .world
@@ -787,9 +832,11 @@ impl MissionObjects {
             .expect("static physics resource")
             .0
     }
+
     pub fn update_behaviours(&mut self, dt: f32) {
         self.world.tick(dt);
     }
+
     pub fn tick_phase(&mut self, phase: SimulationPhase, dt: f32) {
         if phase == SimulationPhase::Enemies {
             let living = self.enemy_count();
@@ -809,6 +856,7 @@ impl MissionObjects {
         }
         self.world.tick_fixed(dt);
     }
+
     pub fn take_weapon_trigger(&mut self) -> bool {
         std::mem::take(
             &mut self
@@ -818,6 +866,7 @@ impl MissionObjects {
                 .0,
         )
     }
+
     pub fn take_attacks(&mut self) -> Vec<Attack> {
         std::mem::take(
             &mut self
@@ -827,6 +876,7 @@ impl MissionObjects {
                 .0,
         )
     }
+
     /// Advance relay and extraction native behaviours together, exactly once
     /// per 60Hz Objectives tick. Arm extraction only after all uplinks are cut.
     pub fn update_objectives(
@@ -851,15 +901,18 @@ impl MissionObjects {
             .into_iter()
             .any(|event| event.owner == self.extraction)
     }
+
     /// Small compatibility helper for native interaction tests and scripted fixtures.
     #[cfg(test)]
     pub fn update_relays(&mut self, target: Option<usize>, cutting: bool, dt: f32) {
         self.update_objectives(target, cutting, false, dt);
     }
+
     #[cfg(test)]
     pub fn extraction_id(&self) -> GameObjectId {
         self.extraction
     }
+
     pub fn draw(&self, scene: &mut Scene) {
         self.world.render_into(scene);
         // Short emissive streaks show the projectile's *current* swept path,
@@ -882,12 +935,15 @@ impl MissionObjects {
             }
         }
     }
+
     pub const fn player_id(&self) -> GameObjectId {
         self.player
     }
+
     pub fn relay_id(&self, index: usize) -> GameObjectId {
         self.relays[index]
     }
+
     pub fn relay_position(&self, index: usize) -> Vector3 {
         self.world
             .world_matrix(self.relay_id(index))

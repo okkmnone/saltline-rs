@@ -2,18 +2,20 @@
 //!
 //! This is a development/CI interface, not an AI agent controlling a live human session.
 //! All captures use game-owned render textures; desktop screenshots are never taken.
-use crate::{
-    platform::input::Input,
-    platform::runtime::{FixedUpdateClock, GameApp},
-    presentation::diagnostics::FrameDiagnostics,
-    presentation::ui::Ui,
-    render::offscreen::ScreenshotRenderer,
-    world::scene::{Camera, Scene},
-};
 use std::{collections::BTreeMap, io::BufReader, path::Path};
+
 use winit::keyboard::KeyCode;
 
 pub use crate::platform::runtime::FIXED_TICK_SECONDS;
+use crate::{
+    platform::{
+        input::Input,
+        runtime::{FixedUpdateClock, GameApp},
+    },
+    presentation::{diagnostics::FrameDiagnostics, ui::Ui},
+    render::offscreen::ScreenshotRenderer,
+    world::scene::{Camera, Scene},
+};
 /// Target screenshot resolution; independent of operating-system display scaling.
 pub const DEFAULT_CAPTURE_SIZE: (u32, u32) = (1280, 720);
 
@@ -363,13 +365,16 @@ impl<G: GameApp> HeadlessHarness<G> {
             diagnostics: FrameDiagnostics::default(),
         }
     }
+
     /// Set diagnostics visibility for deterministic visual comparisons.
     pub fn set_diagnostics_visible(&mut self, visible: bool) {
         self.diagnostics.visible = visible;
     }
+
     pub fn frame(&self) -> u64 {
         self.frame
     }
+
     pub fn step(&mut self) {
         self.diagnostics.on_frame(FIXED_TICK_SECONDS);
         if self.input.pressed(KeyCode::F3) {
@@ -380,6 +385,7 @@ impl<G: GameApp> HeadlessHarness<G> {
         self.input.end_frame();
         self.frame += 1;
     }
+
     /// Advance deterministically until the specified absolute frame.
     ///
     /// # Panics
@@ -393,6 +399,7 @@ impl<G: GameApp> HeadlessHarness<G> {
             self.step();
         }
     }
+
     pub fn apply(&mut self, action: &InputAction) -> Result<(), String> {
         match action {
             InputAction::KeyDown(key) => self.input.set_key(key_code(key)?, true),
@@ -406,6 +413,7 @@ impl<G: GameApp> HeadlessHarness<G> {
         }
         Ok(())
     }
+
     pub fn run_script(&mut self, script: &ReplayScript) -> Result<(), String> {
         for frame in 0..script.frames {
             if let Some(actions) = script.actions.get(&frame) {
@@ -417,6 +425,7 @@ impl<G: GameApp> HeadlessHarness<G> {
         }
         Ok(())
     }
+
     pub fn snapshot(&self) -> FrameSnapshot {
         let mut scene = Scene::default();
         let mut ui = Ui::new(self.size.0, self.size.1);
@@ -451,11 +460,13 @@ impl PngCapture {
         let gpu = pollster::block_on(ScreenshotRenderer::new(width, height))?;
         Ok(Self { gpu })
     }
+
     /// Full-resolution reference captures are useful while debug runtime stays at 50% world scale.
     pub fn with_scale(width: u32, height: u32, scale: f32) -> Result<Self, String> {
         let gpu = pollster::block_on(ScreenshotRenderer::with_scale(width, height, scale))?;
         Ok(Self { gpu })
     }
+
     /// WGPU fixture using the same four graphics presets as native runtime.
     pub fn with_graphic_quality(
         width: u32,
@@ -467,6 +478,7 @@ impl PngCapture {
         ))?;
         Ok(Self { gpu })
     }
+
     /// Capture using an explicit render profile, preserving the normal
     /// GameObject snapshot and full-resolution HUD in an offscreen texture.
     pub fn with_features(
@@ -480,13 +492,16 @@ impl PngCapture {
         ))?;
         Ok(Self { gpu })
     }
+
     /// Configure camera motion blur for controlled native comparisons.
     pub fn set_motion_blur(&mut self, enabled: bool) {
         self.gpu.set_motion_blur(enabled);
     }
+
     pub fn gpu_name(&self) -> &str {
         self.gpu.adapter_name()
     }
+
     /// Render a replay frame to retain exposure and motion history without readback.
     pub fn render_frame(&mut self, frame: &FrameSnapshot) -> Result<(), String> {
         self.gpu.render_frame(&frame.scene, frame.camera, &frame.ui)
@@ -527,6 +542,7 @@ mod tests {
                 self.position += dt;
             }
         }
+
         fn camera(&self) -> Camera {
             Camera {
                 eye: Vector3::new(self.position, 1.0, 0.0),
@@ -536,6 +552,7 @@ mod tests {
                 fov: 74.0,
             }
         }
+
         fn draw(&self, scene: &mut Scene, ui: &mut Ui) {
             scene.cuboid(
                 Vector3::new(self.position, 0.0, 1.0),
@@ -556,6 +573,7 @@ mod tests {
             fn update(&mut self, _: &Input, _: f32) {
                 self.frames += 1;
             }
+
             fn fixed_update(&mut self, input: &Input, dt: f32) {
                 assert_eq!(dt, FIXED_TICK_SECONDS);
                 self.steps.push((
@@ -565,9 +583,11 @@ mod tests {
                     input.look,
                 ));
             }
+
             fn camera(&self) -> Camera {
                 Mock { position: 0.0 }.camera()
             }
+
             fn draw(&self, _: &mut Scene, _: &mut Ui) {}
         }
 

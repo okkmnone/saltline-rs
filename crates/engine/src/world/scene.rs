@@ -1,6 +1,7 @@
 //! Lightweight instance-based scene description, independent of the graphics backend.
-use crate::math::{Matrix4x4, Quaternion, Vector3, Vector4};
 use std::{ops::Range, sync::Arc};
+
+use crate::math::{Matrix4x4, Quaternion, Vector3, Vector4};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Primitive {
@@ -85,8 +86,9 @@ pub enum Primitive {
 }
 
 impl Primitive {
-    pub const CUSTOM_COUNT: usize = 44;
     pub const COUNT: usize = Self::CUSTOM_COUNT + 3;
+    pub const CUSTOM_COUNT: usize = 44;
+
     pub const fn index(self) -> usize {
         match self {
             Self::Box => 0,
@@ -448,6 +450,7 @@ impl Color {
     pub const fn rgb(r: f32, g: f32, b: f32) -> Self {
         Self([r, g, b])
     }
+
     pub const fn hex(rgb: u32) -> Self {
         Self([
             ((rgb >> 16) & 255) as f32 / 255.0,
@@ -455,6 +458,7 @@ impl Color {
             (rgb & 255) as f32 / 255.0,
         ])
     }
+
     /// Decode packed sRGB bytes to linear light for authored scene materials.
     pub fn srgb_hex(rgb: u32) -> Self {
         Self(Self::hex(rgb).0.map(|channel| {
@@ -465,6 +469,7 @@ impl Color {
             }
         }))
     }
+
     pub fn mix(self, other: Self, t: f32) -> Self {
         Self(std::array::from_fn(|i| {
             self.0[i] * (1.0 - t) + other.0[i] * t
@@ -482,12 +487,6 @@ pub struct Surface {
     pub pattern: f32,
 }
 impl Surface {
-    pub const DEFAULT: Self = Self {
-        roughness: 0.75,
-        metallic: 0.05,
-        wetness: 0.18,
-        pattern: 0.0,
-    };
     pub const ASPHALT: Self = Self {
         roughness: 0.79,
         metallic: 0.01,
@@ -500,28 +499,10 @@ impl Surface {
         wetness: 0.48,
         pattern: 2.0,
     };
-    pub const STEEL: Self = Self {
-        roughness: 0.48,
-        metallic: 0.78,
-        wetness: 0.52,
-        pattern: 3.0,
-    };
-    pub const PAINTED_METAL: Self = Self {
-        roughness: 0.59,
-        metallic: 0.32,
-        wetness: 0.38,
-        pattern: 4.0,
-    };
-    pub const WATER: Self = Self {
-        roughness: 0.08,
-        metallic: 0.0,
-        wetness: 0.98,
-        pattern: 5.0,
-    };
-    pub const RUBBER: Self = Self {
-        roughness: 0.92,
-        metallic: 0.0,
-        wetness: 0.25,
+    pub const DEFAULT: Self = Self {
+        roughness: 0.75,
+        metallic: 0.05,
+        wetness: 0.18,
         pattern: 0.0,
     };
     pub const OPTIC: Self = Self {
@@ -530,6 +511,31 @@ impl Surface {
         wetness: 0.12,
         pattern: 0.0,
     };
+    pub const PAINTED_METAL: Self = Self {
+        roughness: 0.59,
+        metallic: 0.32,
+        wetness: 0.38,
+        pattern: 4.0,
+    };
+    pub const RUBBER: Self = Self {
+        roughness: 0.92,
+        metallic: 0.0,
+        wetness: 0.25,
+        pattern: 0.0,
+    };
+    pub const STEEL: Self = Self {
+        roughness: 0.48,
+        metallic: 0.78,
+        wetness: 0.52,
+        pattern: 3.0,
+    };
+    pub const WATER: Self = Self {
+        roughness: 0.08,
+        metallic: 0.0,
+        wetness: 0.98,
+        pattern: 5.0,
+    };
+
     /// Arbitrary artist-authored PBR parameters with a shader pattern index.
     pub const fn new(roughness: f32, metallic: f32, wetness: f32, pattern: f32) -> Self {
         Self {
@@ -539,6 +545,7 @@ impl Surface {
             pattern,
         }
     }
+
     /// Encode a material-table index in the otherwise-positive procedural
     /// pattern channel. The roughness field carries the per-instance triplanar
     /// scale; source PBR values are read from the material table.
@@ -550,6 +557,7 @@ impl Surface {
             pattern: -((index as f32) + 1.0),
         }
     }
+
     pub const fn params(self) -> [f32; 4] {
         [self.roughness, self.metallic, self.wetness, self.pattern]
     }
@@ -567,6 +575,7 @@ impl Instance {
     pub fn new(model: Matrix4x4, color: Color, emissive: f32) -> Self {
         Self::with_surface(model, color, emissive, Surface::DEFAULT)
     }
+
     pub fn with_surface(model: Matrix4x4, color: Color, emissive: f32, surface: Surface) -> Self {
         Self {
             model: model.to_cols_array_2d(),
@@ -644,6 +653,7 @@ impl Scene {
         self.environment_seconds = 0.0;
         self.reflection_plane_y = None;
     }
+
     /// Tag only the instances appended by the first-person weapon; later world
     /// objects still render with the environment camera.
     ///
@@ -663,6 +673,7 @@ impl Scene {
             }
         }
     }
+
     /// Append one scene, preserving any single marked viewmodel range.
     ///
     /// # Panics
@@ -694,6 +705,7 @@ impl Scene {
             self.reflection_plane_y = other.reflection_plane_y;
         }
     }
+
     /// Register a bounded-radius physically located light, ignoring invalid values.
     pub fn add_point_light(
         &mut self,
@@ -720,6 +732,7 @@ impl Scene {
             });
         }
     }
+
     /// Pack four control points and radii into one reusable GPU deformable tube.
     /// All points are world-space; the engine knows no hand or gameplay rules.
     /// Invalid inputs are ignored to avoid NaN normals in the GPU pipeline.
@@ -755,6 +768,7 @@ impl Scene {
             surface: surface.params(),
         });
     }
+
     /// Add game-authored transparent geometry to the dedicated alpha-blended mesh pass.
     pub fn translucent(&mut self, model: Matrix4x4, color: Color, power: f32, surface: Surface) {
         if model.is_finite()
@@ -777,6 +791,7 @@ impl Scene {
         let model = Matrix4x4::from_scale_rotation_translation(scale, rotation, position);
         self.instances[primitive.index()].push(Instance::new(model, color, 0.0));
     }
+
     pub fn emissive(
         &mut self,
         primitive: Primitive,
@@ -791,6 +806,7 @@ impl Scene {
             glow,
         ));
     }
+
     pub fn add_surface(
         &mut self,
         primitive: Primitive,
@@ -803,6 +819,7 @@ impl Scene {
         let model = Matrix4x4::from_scale_rotation_translation(scale, rotation, position);
         self.instances[primitive.index()].push(Instance::with_surface(model, color, 0.0, surface));
     }
+
     pub fn material_box(&mut self, center: Vector3, size: Vector3, color: Color, surface: Surface) {
         self.add_surface(
             Primitive::Box,
@@ -813,6 +830,7 @@ impl Scene {
             surface,
         );
     }
+
     pub fn material_cylinder(
         &mut self,
         center: Vector3,
@@ -830,9 +848,11 @@ impl Scene {
             surface,
         );
     }
+
     pub fn cuboid(&mut self, center: Vector3, size: Vector3, color: Color) {
         self.add(Primitive::Box, center, size, Quaternion::IDENTITY, color);
     }
+
     pub fn rotated_box(&mut self, center: Vector3, size: Vector3, yaw: f32, color: Color) {
         self.add(
             Primitive::Box,
@@ -842,6 +862,7 @@ impl Scene {
             color,
         );
     }
+
     pub fn sphere(&mut self, center: Vector3, radius: f32, color: Color) {
         self.add(
             Primitive::Sphere,
@@ -851,6 +872,7 @@ impl Scene {
             color,
         );
     }
+
     pub fn cylinder(&mut self, center: Vector3, radius: f32, height: f32, color: Color) {
         self.add(
             Primitive::Cylinder,
@@ -860,6 +882,7 @@ impl Scene {
             color,
         );
     }
+
     pub fn beam(&mut self, from: Vector3, to: Vector3, width: f32, color: Color) {
         let delta = to - from;
         let length = delta.length();
@@ -875,6 +898,7 @@ impl Scene {
             color,
         );
     }
+
     pub fn count(&self) -> usize {
         self.instances.iter().map(Vec::len).sum::<usize>()
             + self.translucent_instances.len()
@@ -903,9 +927,11 @@ impl Camera {
             -self.yaw.cos() * self.pitch.cos(),
         )
     }
+
     pub fn view_projection(&self, aspect: f32) -> Matrix4x4 {
         self.view_projection_clipped(aspect, 0.06, 900.0)
     }
+
     /// Project a camera with explicit clipping planes, used by the short-near
     /// any independently projected foreground model while the world retains its own range.
     ///
@@ -939,6 +965,7 @@ impl Camera {
         );
         projection * view
     }
+
     pub fn project(&self, p: Vector3, width: f32, height: f32) -> Option<(f32, f32)> {
         let v = self.view_projection(width / height.max(1.0)) * p.extend(1.0);
         if v.w <= 0.05 {

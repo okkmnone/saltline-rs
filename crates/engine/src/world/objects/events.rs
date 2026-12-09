@@ -17,15 +17,19 @@ impl<E> EventQueue<E> {
     pub fn push(&mut self, event: E) {
         self.pending.push(event);
     }
+
     pub fn drain(&mut self) -> Vec<E> {
         std::mem::take(&mut self.pending)
     }
+
     pub fn len(&self) -> usize {
         self.pending.len()
     }
+
     pub fn is_empty(&self) -> bool {
         self.pending.is_empty()
     }
+
     pub fn clear(&mut self) {
         self.pending.clear();
     }
@@ -38,6 +42,7 @@ impl super::hierarchy::ObjectWorld {
             self.insert_resource(EventQueue::<T>::default());
         }
     }
+
     /// Take one event stream in emission order, leaving it empty.
     pub fn drain_events<T: Any>(&mut self) -> Vec<T> {
         self.get_resource_mut::<EventQueue<T>>()

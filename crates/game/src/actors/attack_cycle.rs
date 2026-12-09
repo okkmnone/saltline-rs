@@ -55,6 +55,7 @@ impl AttackCycle {
     pub fn cancel(&mut self) {
         self.stage = AttackStage::Ready;
     }
+
     pub const fn is_telegraphing(&self) -> bool {
         matches!(self.stage, AttackStage::Telegraph { .. })
     }

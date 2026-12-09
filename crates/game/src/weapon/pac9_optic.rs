@@ -1,10 +1,11 @@
 //! Open, source-proportioned PAC-9 reflex optic built from existing primitives.
-use super::pac9_materials as mat;
 use engine::{
     assets::pcg::{GeneratedAsset, Quality},
     math::{Quaternion, Vector2, Vector3},
     world::scene::{Color, Primitive},
 };
+
+use super::pac9_materials as mat;
 
 pub(super) const SIGHT_Y: f32 = 0.069;
 pub(super) const WINDOW_FRONT_Z: f32 = -0.034;

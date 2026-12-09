@@ -41,9 +41,11 @@ impl RenderGraph {
         ]);
         Self { stages }
     }
+
     pub fn stages(&self) -> &[Stage] {
         &self.stages
     }
+
     /// Replace graph ordering while preserving all required passes.
     ///
     /// # Panics

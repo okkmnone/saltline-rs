@@ -2,12 +2,13 @@
 //! The game defines one high-detail cloth sleeve, glove palm and skinned
 //! fingers. Every firearm is fitted to the same source grip and support
 //! datums, so the exact same mesh and camera-space scale are reused per slot.
-use super::{pac9_arm, pac9_hands, spec::WeaponKind};
 use engine::{
     assets::pcg::{GeneratedAsset, Quality},
     math::{Matrix4x4, Quaternion, Vector3},
     world::scene::Scene,
 };
+
+use super::{pac9_arm, pac9_hands, spec::WeaponKind};
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct ArmAnimation {
@@ -78,8 +79,9 @@ pub(super) fn draw(
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::{assets::pcg::generate, world::scene::Primitive};
+
+    use super::*;
 
     #[test]
     fn all_five_guns_instance_one_shared_right_arm_and_the_same_left_rig() {

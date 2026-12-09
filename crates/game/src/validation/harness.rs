@@ -1,5 +1,6 @@
 //! Saltline-specific fixtures built on the reusable engine harness.
-use crate::{mission::gameplay::Game, weapon::WeaponKind};
+use std::path::Path;
+
 use anyhow::{Context, Result};
 use engine::{
     math::Vector3,
@@ -8,7 +9,8 @@ use engine::{
         ReplayScript, SnapshotCapture, compare_png_files,
     },
 };
-use std::path::Path;
+
+use crate::{mission::gameplay::Game, weapon::WeaponKind};
 
 /// Three seconds into deploy, when the source shows the location, objective and radio together.
 const SOURCE_LATE_INTRO_TICKS: u64 = 180;
@@ -643,11 +645,12 @@ pub fn screenshot_sky_orientation() -> Result<()> {
 /// Standalone diagnostic: dying Hound retains its modeled chassis and legs
 /// across collapse, replacing the historical oversized rectangular corpse.
 pub fn screenshot_enemy_death() -> Result<()> {
-    use crate::actors::enemies::{Enemy, EnemyKind, EnemyModels};
     use engine::{
         presentation::ui::Ui,
         world::scene::{Camera, Color, Scene, Surface},
     };
+
+    use crate::actors::enemies::{Enemy, EnemyKind, EnemyModels};
     let skin = EnemyModels::new(engine::assets::pcg::Quality::High).prefab(EnemyKind::Hound);
     let mut enemy = Enemy::new(EnemyKind::Hound, Vector3::new(0.0, 0.0, -5.5), 0.1, 0.0);
     let mut image = fresh_harness().snapshot();
@@ -689,14 +692,15 @@ pub fn screenshot_enemy_death() -> Result<()> {
 
 /// Bounded production-renderer close-ups of both machine rigs.
 pub fn screenshot_enemy_rigs() -> Result<()> {
-    use crate::actors::{
-        attack_cycle::AttackStage,
-        enemies::{Enemy, EnemyKind, EnemyModels},
-    };
     use engine::{
         assets::pcg::Quality,
         presentation::ui::Ui,
         world::scene::{Camera, Color, Scene},
+    };
+
+    use crate::actors::{
+        attack_cycle::AttackStage,
+        enemies::{Enemy, EnemyKind, EnemyModels},
     };
 
     let mut image = fresh_harness().snapshot();
@@ -1005,8 +1009,9 @@ mod tests {
 
     #[test]
     fn deploy_capture_has_the_spawn_text_rows_in_both_languages() {
-        use crate::{mission::gameplay::Phase, presentation::strings};
         use engine::assets::localization::Lang;
+
+        use crate::{mission::gameplay::Phase, presentation::strings};
 
         for lang in [Lang::En_Us] {
             let mut harness = super::deploy_for_spawn_capture().expect("deploy input");
@@ -1194,11 +1199,12 @@ mod tests {
     #[ignore = "bounded native camera-motion diagnosis; no desktop or browser"]
     fn source_spawn_motion_diagnostic_capture() {
         use_workspace_capture_directory();
+        use std::sync::Arc;
+
         use engine::{
             GraphicQuality,
             testing::harness::{HeadlessHarness, PngCapture},
         };
-        use std::sync::Arc;
         let size = (800, 360);
         let quality = GraphicQuality::High;
         let mut game = crate::mission::gameplay::Game::with_graphic_quality(quality);

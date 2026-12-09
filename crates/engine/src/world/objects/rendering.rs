@@ -1,7 +1,9 @@
 //! Scene attachments are owned by game objects but batched by the existing renderer.
-use super::{super::scene::Scene, hierarchy::ObjectWorld};
-use glam::Mat4;
 use std::sync::Arc;
+
+use glam::Mat4;
+
+use super::{super::scene::Scene, hierarchy::ObjectWorld};
 
 /// Immutable, reusable procedural geometry owned by a game object.
 ///
@@ -21,12 +23,14 @@ impl SceneGeometry {
             collision_enabled: true,
         }
     }
+
     pub fn shared(geometry: Arc<Scene>) -> Self {
         Self {
             geometry,
             collision_enabled: true,
         }
     }
+
     /// Non-solid backdrop, VFX, decals and water remain visible but intangible.
     pub fn visual_only(mut self) -> Self {
         self.collision_enabled = false;

@@ -1,10 +1,11 @@
 //! Source-anchored PAC-9 Longshore silhouette, with no imported geometry or textures.
-use super::pac9_materials as mat;
 use engine::{
     assets::pcg::{GeneratedAsset, GenerationContext, Quality},
     math::{Matrix4x4, Quaternion, Vector3},
     world::scene::{Color, Primitive, Scene},
 };
+
+use super::pac9_materials as mat;
 
 pub(super) const MUZZLE_Z: f32 = -0.531;
 pub(super) const RAIL_Y: f32 = 0.0435;
@@ -253,10 +254,12 @@ pub(super) fn draw_bolt(scene: &mut Scene, weapon: Matrix4x4, travel: f32) {
 
 #[cfg(test)]
 mod tests {
-    use super::super::generator::WeaponGenerator;
-    use super::super::spec::WeaponKind;
-    use super::*;
     use engine::assets::pcg::generate;
+
+    use super::{
+        super::{generator::WeaponGenerator, spec::WeaponKind},
+        *,
+    };
 
     #[test]
     fn source_barrel_and_trigger_guard_use_the_phosphate_mesh_group() {

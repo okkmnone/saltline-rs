@@ -1,10 +1,12 @@
 //! Generic low-cost directional shadow map for scene-supplied sun vectors.
 //! Renders opaque world geometry only; first-person arms never cast into the map.
+use std::{borrow::Cow, mem::size_of};
+
+use glam::{Mat4, Vec3, Vec4};
+use wgpu::util::DeviceExt;
+
 use super::mesh::{GpuMesh, Vertex};
 use crate::world::scene::{Camera, Scene};
-use glam::{Mat4, Vec3, Vec4};
-use std::{borrow::Cow, mem::size_of};
-use wgpu::util::DeviceExt;
 
 /// Keep the orthographic sun map's sampling grid fixed in world space.
 /// Without light-space texel quantization, even sub-centimeter camera
@@ -65,6 +67,7 @@ impl ShadowPass {
             format: wgpu::TextureFormat::Depth32Float,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
+            texture_binding_view_dimension: None,
         });
         let texture_view = depth_texture.create_view(&wgpu::TextureViewDescriptor::default());
         let raw_view = device
@@ -78,6 +81,7 @@ impl ShadowPass {
                 usage: wgpu::TextureUsages::RENDER_ATTACHMENT
                     | wgpu::TextureUsages::TEXTURE_BINDING,
                 view_formats: &[],
+                texture_binding_view_dimension: None,
             })
             .create_view(&wgpu::TextureViewDescriptor::default());
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
@@ -252,6 +256,7 @@ impl ShadowPass {
     pub fn set_filter_taps(&mut self, taps: u32) {
         self.filter_taps = taps.clamp(1, 16);
     }
+
     pub fn update(
         &self,
         queue: &wgpu::Queue,

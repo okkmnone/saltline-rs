@@ -863,8 +863,9 @@ impl GenerateAsset for WarehouseInterior {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::assets::pcg::generate;
+
+    use super::*;
     #[test]
     fn source_shed_contains_the_bay_racks_totes_vent_and_loose_machine_inventory() {
         let low = generate(&WarehouseInterior, 1973, Quality::Low);
@@ -1004,8 +1005,9 @@ impl GenerateAsset for WarehouseRoof {
 
 #[cfg(test)]
 mod roof_tests {
-    use super::*;
     use engine::assets::pcg::generate;
+
+    use super::*;
     #[test]
     fn source_roof_has_eight_openings_and_slopes_toward_eaves() {
         let roof = generate(&WarehouseRoof, 0, Quality::Low);

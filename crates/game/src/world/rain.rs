@@ -1,11 +1,12 @@
 //! Stable instance seeds for the native rain streaks, eave drips and ground splashes.
 
+use std::sync::OnceLock;
+
 use engine::{
     GraphicQuality,
     math::{Matrix4x4, Vector3},
     world::scene::{Color, Instance, MeshSource, MeshVertex, Scene, Surface},
 };
-use std::sync::OnceLock;
 
 pub fn mesh() -> MeshSource {
     MeshSource {

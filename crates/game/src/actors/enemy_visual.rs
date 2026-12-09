@@ -1,8 +1,9 @@
 //! Source-proportioned enemy silhouettes built from fast native procedural geometry.
 pub(crate) mod gull;
 pub(crate) mod hound;
-use crate::actors::enemies::EnemyKind;
 use engine::assets::pcg::{GenerateAsset, GeneratedAsset, GenerationContext};
+
+use crate::actors::enemies::EnemyKind;
 
 pub struct EnemyVisual {
     pub kind: EnemyKind,
@@ -20,8 +21,9 @@ impl GenerateAsset for EnemyVisual {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::assets::pcg::{Quality, generate};
+
+    use super::*;
     #[test]
     fn enemy_prefabs_have_mechanical_detail_without_external_assets() {
         for kind in [EnemyKind::Gull, EnemyKind::Hound] {

@@ -1,6 +1,8 @@
 //! Generational game-object ownership, hierarchy and single-threaded lifecycle.
-use slotmap::{SlotMap, new_key_type};
 use std::any::Any;
+
+use glam::Mat4;
+use slotmap::{SlotMap, new_key_type};
 use thiserror::Error;
 
 use super::{
@@ -9,7 +11,6 @@ use super::{
     },
     transform::Transform,
 };
-use glam::Mat4;
 
 new_key_type! {pub struct GameObjectId;}
 
@@ -46,22 +47,27 @@ impl GameObject {
             behaviours: Vec::new(),
         }
     }
+
     pub const fn parent(&self) -> Option<GameObjectId> {
         self.parent
     }
+
     pub fn children(&self) -> &[GameObjectId] {
         &self.children
     }
+
     pub fn get_component<T: Component>(&self) -> Option<&T> {
         self.components
             .iter()
             .find_map(|item| item.as_ref().as_any().downcast_ref())
     }
+
     pub fn get_component_mut<T: Component>(&mut self) -> Option<&mut T> {
         self.components
             .iter_mut()
             .find_map(|item| item.as_mut().as_any_mut().downcast_mut())
     }
+
     /// Add or replace a component type and return the component now stored on this object.
     ///
     /// A SceneGeometry component also creates or removes its derived collider.
@@ -96,6 +102,7 @@ impl GameObject {
         self.get_component_mut::<T>()
             .expect("component was inserted or replaced")
     }
+
     /// Remove a native data component without affecting behaviour lifecycle.
     pub fn remove_component<T: Component>(&mut self) -> Option<T> {
         let position = self
@@ -105,6 +112,7 @@ impl GameObject {
         let boxed = self.components.remove(position);
         boxed.into_any().downcast::<T>().ok().map(|value| *value)
     }
+
     /// Toggle a specific behaviour type; lifecycle transitions run on the next tick.
     pub fn set_behaviour_enabled<T: NativeBehaviour>(&mut self, enabled: bool) -> bool {
         if let Some(slot) = self
@@ -118,14 +126,17 @@ impl GameObject {
             false
         }
     }
+
     pub fn add_behaviour<T: NativeBehaviour>(&mut self, behaviour: T) {
         self.behaviours.push(BehaviourSlot::new(behaviour));
     }
+
     pub fn get_behaviour<T: NativeBehaviour>(&self) -> Option<&T> {
         self.behaviours
             .iter()
             .find_map(|slot| slot.behaviour.as_ref().as_any().downcast_ref())
     }
+
     pub fn get_behaviour_mut<T: NativeBehaviour>(&mut self) -> Option<&mut T> {
         self.behaviours
             .iter_mut()
@@ -143,9 +154,11 @@ impl ObjectWorld {
     pub fn new() -> Self {
         Self::default()
     }
+
     pub fn spawn(&mut self, name: impl Into<String>) -> GameObjectId {
         self.objects.insert(GameObject::named(name.into()))
     }
+
     pub fn spawn_child(
         &mut self,
         parent: GameObjectId,
@@ -158,6 +171,7 @@ impl ObjectWorld {
         self.set_parent(child, Some(parent))?;
         Ok(child)
     }
+
     /// Iterate typed components on effectively active objects.
     pub fn active_components<T: Component>(&self) -> impl Iterator<Item = (GameObjectId, &T)> {
         self.objects.iter().filter_map(|(id, object)| {
@@ -165,44 +179,56 @@ impl ObjectWorld {
             (self.active_in_hierarchy(id) == Some(true)).then_some((id, component))
         })
     }
+
     pub fn contains(&self, id: GameObjectId) -> bool {
         self.objects.contains_key(id)
     }
+
     pub fn find_by_name(&self, name: &str) -> Option<GameObjectId> {
         self.objects
             .iter()
             .find_map(|(id, object)| (object.name == name).then_some(id))
     }
+
     pub fn count(&self) -> usize {
         self.objects.len()
     }
+
     pub fn get(&self, id: GameObjectId) -> Option<&GameObject> {
         self.objects.get(id)
     }
+
     pub fn get_mut(&mut self, id: GameObjectId) -> Option<&mut GameObject> {
         self.objects.get_mut(id)
     }
+
     pub fn get_component<T: Component>(&self, id: GameObjectId) -> Option<&T> {
         self.get(id)?.get_component::<T>()
     }
+
     pub fn get_component_mut<T: Component>(&mut self, id: GameObjectId) -> Option<&mut T> {
         self.get_mut(id)?.get_component_mut::<T>()
     }
+
     pub fn insert_resource<T: Any>(&mut self, value: T) -> Option<T> {
         self.resources.insert(value)
     }
+
     pub fn get_resource<T: Any>(&self) -> Option<&T> {
         self.resources.get_resource::<T>()
     }
+
     pub fn get_resource_mut<T: Any>(&mut self) -> Option<&mut T> {
         self.resources.get_resource_mut::<T>()
     }
+
     pub fn set_active(&mut self, id: GameObjectId, active: bool) -> Result<(), HierarchyError> {
         self.get_mut(id)
             .ok_or(HierarchyError::MissingObject)?
             .active = active;
         Ok(())
     }
+
     pub fn active_in_hierarchy(&self, id: GameObjectId) -> Option<bool> {
         let mut cursor = Some(id);
         while let Some(at) = cursor {
@@ -214,6 +240,7 @@ impl ObjectWorld {
         }
         Some(true)
     }
+
     pub fn set_parent(
         &mut self,
         id: GameObjectId,
@@ -251,6 +278,7 @@ impl ObjectWorld {
         }
         Ok(())
     }
+
     /// Bake current GameObject collider components, including transforms and
     /// active hierarchy. Rebuild when a static prop moves or changes shape.
     /// The caller can pass authored terrain/cover AABBs to preserve hand-made
@@ -313,6 +341,7 @@ impl ObjectWorld {
         }
         Some(matrix)
     }
+
     /// Dispatch frame updates and lifecycle hooks according to effective activity.
     ///
     /// Native behaviour commands are applied after all objects have finished
@@ -370,6 +399,7 @@ impl ObjectWorld {
         }
         self.apply_commands(commands);
     }
+
     fn apply_commands(&mut self, mut commands: Vec<ObjectCommand>) {
         let mut index = 0;
         while index < commands.len() {
@@ -385,6 +415,7 @@ impl ObjectWorld {
             }
         }
     }
+
     /// Recursively destroy one object and its children, invoking destruction hooks.
     /// Returns false if the generational key is already stale.
     pub fn destroy(&mut self, id: GameObjectId) -> bool {
@@ -393,6 +424,7 @@ impl ObjectWorld {
         self.apply_commands(commands);
         removed
     }
+
     fn destroy_inner(&mut self, id: GameObjectId, commands: &mut Vec<ObjectCommand>) -> bool {
         let Some(object) = self.get(id) else {
             return false;
@@ -425,6 +457,7 @@ impl ObjectWorld {
         }
         true
     }
+
     pub fn clear(&mut self) {
         let ids: Vec<_> = self.objects.keys().collect();
         for id in ids {

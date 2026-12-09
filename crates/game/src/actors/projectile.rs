@@ -1,6 +1,7 @@
 //! Native GameObject-owned Gull bolts, matching the source's traveling projectiles.
 //! Hounds continue to use hitscan; no ECS or script VM is involved.
-use crate::mission::behaviours::{PlayerPosition, SimulationPhase, StaticPhysics};
+use std::sync::Arc;
+
 use engine::{
     math::{Quaternion, Vector3},
     world::{
@@ -9,7 +10,8 @@ use engine::{
         scene::Surface,
     },
 };
-use std::sync::Arc;
+
+use crate::mission::behaviours::{PlayerPosition, SimulationPhase, StaticPhysics};
 
 pub const BOLT_SPEED: f32 = 70.0;
 pub const BOLT_LIFETIME: f32 = 1.3;
@@ -371,8 +373,7 @@ impl NativeBehaviour for GullBoltBehaviour {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::mission::objects::MissionObjects;
-    use crate::world::Level;
+    use crate::{mission::objects::MissionObjects, world::Level};
 
     #[test]
     fn swept_capsule_accounts_for_dodging_crouch_and_tunneling() {

@@ -1,12 +1,6 @@
 //! Cross-platform, asset-free procedural audio using Rodio's device mixer.
 
 mod source;
-use crate::world::scene::Camera;
-use glam::Vec3;
-use rodio::{DeviceSinkBuilder, MixerDeviceSink, Player, Source, buffer::SamplesBuffer};
-pub use source::{
-    AudioBus, AudioClip, AudioListener, AudioMixer, AudioScore, AudioSource, PlaybackState,
-};
 use std::{
     num::NonZero,
     sync::{
@@ -15,6 +9,14 @@ use std::{
     },
     time::Duration,
 };
+
+use glam::Vec3;
+use rodio::{DeviceSinkBuilder, MixerDeviceSink, Player, Source, buffer::SamplesBuffer};
+pub use source::{
+    AudioBus, AudioClip, AudioListener, AudioMixer, AudioScore, AudioSource, PlaybackState,
+};
+
+use crate::world::scene::Camera;
 
 /// Mixer and procedural asset sample rate in Hz.
 pub const SAMPLE_RATE: u32 = 44_100;
@@ -47,10 +49,12 @@ impl SoundBank {
             .collect();
         Self { clips }
     }
+
     /// Retrieve an immutable shared clip without copying its PCM.
     pub fn clip(&self, id: SoundId) -> Option<AudioClip> {
         AudioClip::from_shared(self.clips.get(usize::from(id.0))?.clone(), 1).ok()
     }
+
     pub fn samples(&self, id: SoundId) -> Option<&[f32]> {
         self.clips.get(usize::from(id.0)).map(Arc::as_ref)
     }
@@ -91,6 +95,7 @@ struct LayeredLoop {
 }
 impl Iterator for LayeredLoop {
     type Item = f32;
+
     fn next(&mut self) -> Option<f32> {
         if self.cursor.is_multiple_of(2) {
             // Source music gain time constant is half a second.
@@ -113,12 +118,15 @@ impl Source for LayeredLoop {
     fn current_span_len(&self) -> Option<usize> {
         None
     }
+
     fn channels(&self) -> NonZero<u16> {
         NonZero::new(2).expect("stereo channel count")
     }
+
     fn sample_rate(&self) -> NonZero<u32> {
         NonZero::new(SAMPLE_RATE).expect("nonzero sample rate")
     }
+
     fn total_duration(&self) -> Option<Duration> {
         None
     }
@@ -290,7 +298,7 @@ impl AudioOutput {
                 if layers.len() <= score.gains().len() {
                     match self.play_layered_score(layers, &score.gains()[..layers.len()]) {
                         Ok(()) => self.component_score = Some(key),
-                        Err(error) => eprintln!("Score component unavailable: {error}"),
+                        Err(error) => log::error!("Score component unavailable: {error}"),
                     }
                 }
             }
@@ -309,6 +317,7 @@ impl AudioOutput {
             .synchronize(world, self.device.mixer(), listener, self.mixer);
         listener
     }
+
     pub fn set_mixer(&mut self, mixer: AudioMixer) {
         self.mixer = mixer;
         if let Some(player) = &self.music {
@@ -318,9 +327,11 @@ impl AudioOutput {
             player.set_volume(mixer.gain(AudioBus::Music));
         }
     }
+
     pub fn play(&self, event: AudioEvent, listener: Camera, bank: &SoundBank) {
         self.play_on_bus(event, listener, bank, AudioBus::Effects);
     }
+
     pub fn play_on_bus(
         &self,
         event: AudioEvent,

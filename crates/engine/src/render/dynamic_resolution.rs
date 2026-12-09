@@ -21,6 +21,7 @@ impl DynamicResolution {
             up_delay: 4.0,
         }
     }
+
     /// Returns a new internal-resolution multiplier after a stable measurement window.
     pub fn observe(&mut self, seconds: f32) -> Option<f32> {
         if !self.enabled || !seconds.is_finite() || seconds <= 0.0 || seconds > 1.5 {

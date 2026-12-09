@@ -1,8 +1,10 @@
 //! Deterministic sampled ground navigation over authored static collision.
 //! The same grid serves CPU connectivity and generic agent waypoint queries.
-use crate::world::physics::CollisionWorld;
-use glam::{Vec2, Vec3};
 use std::collections::VecDeque;
+
+use glam::{Vec2, Vec3};
+
+use crate::world::physics::CollisionWorld;
 
 /// Bounds and sampling resolution for collision-grid probes on the XZ plane.
 #[derive(Debug, Clone, Copy)]

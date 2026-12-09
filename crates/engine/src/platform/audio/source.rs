@@ -1,11 +1,4 @@
 //! Unity-style audio data components and centralized native voice ownership.
-use super::{AudioEvent, SAMPLE_RATE, SoundId, stereo_gains};
-use crate::world::{
-    objects::{GameObjectId, ObjectWorld},
-    scene::Camera,
-};
-use glam::Vec3;
-use rodio::{Player, Source, mixer::Mixer};
 use std::{
     collections::HashMap,
     num::NonZero,
@@ -14,6 +7,15 @@ use std::{
         atomic::{AtomicU32, Ordering},
     },
     time::Duration,
+};
+
+use glam::Vec3;
+use rodio::{Player, Source, mixer::Mixer};
+
+use super::{AudioEvent, SAMPLE_RATE, SoundId, stereo_gains};
+use crate::world::{
+    objects::{GameObjectId, ObjectWorld},
+    scene::Camera,
 };
 
 #[derive(Clone, Debug)]
@@ -35,9 +37,11 @@ impl AudioClip {
             channels,
         })
     }
+
     pub fn from_samples(samples: Vec<f32>, channels: u16) -> Result<Self, String> {
         Self::from_shared(samples.into(), channels)
     }
+
     pub(super) fn from_shared(samples: Arc<[f32]>, channels: u16) -> Result<Self, String> {
         Self::validate(&samples, channels)?;
         Ok(Self {
@@ -45,6 +49,7 @@ impl AudioClip {
             channels,
         })
     }
+
     fn validate(samples: &[f32], channels: u16) -> Result<(), String> {
         if !(1..=2).contains(&channels)
             || samples.is_empty()
@@ -57,21 +62,26 @@ impl AudioClip {
         }
         Ok(())
     }
+
     pub fn samples(&self) -> &[f32] {
         match &self.pcm {
             Pcm::Static(p) => p,
             Pcm::Shared(p) => p,
         }
     }
+
     pub const fn channels(&self) -> u16 {
         self.channels
     }
+
     fn frames(&self) -> usize {
         self.samples().len() / usize::from(self.channels)
     }
+
     pub fn duration(&self) -> Duration {
         Duration::from_secs_f64(self.frames() as f64 / f64::from(SAMPLE_RATE))
     }
+
     fn same_asset(&self, other: &Self) -> bool {
         self.channels == other.channels && std::ptr::eq(self.samples(), other.samples())
     }
@@ -108,11 +118,13 @@ impl AudioMixer {
             self.master = value.clamp(0.0, 1.0);
         }
     }
+
     pub fn set_gain(&mut self, bus: AudioBus, value: f32) {
         if value.is_finite() {
             self.buses[bus.index()] = value.clamp(0.0, 1.0);
         }
     }
+
     pub fn gain(&self, bus: AudioBus) -> f32 {
         self.master * self.buses[bus.index()]
     }
@@ -148,51 +160,63 @@ impl AudioSource {
             bus: AudioBus::Effects,
         }
     }
+
     pub fn looping(mut self, looping: bool) -> Self {
         self.looping = looping;
         self
     }
+
     pub fn on_bus(mut self, bus: AudioBus) -> Self {
         self.bus = bus;
         self
     }
+
     pub fn with_volume(mut self, volume: f32) -> Self {
         self.volume = volume;
         self
     }
+
     pub fn spatial(mut self, blend: f32) -> Self {
         self.spatial_blend = blend;
         self
     }
+
     pub fn play(mut self) -> Self {
         self.restart();
         self
     }
+
     pub fn restart(&mut self) {
         self.revision = self.revision.wrapping_add(1);
         self.state = PlaybackState::Playing;
     }
+
     pub fn stop(&mut self) {
         self.state = PlaybackState::Stopped;
         self.revision = self.revision.wrapping_add(1);
     }
+
     pub fn pause(&mut self) {
         if self.state == PlaybackState::Playing {
             self.state = PlaybackState::Paused;
         }
     }
+
     pub fn resume(&mut self) {
         if self.state == PlaybackState::Paused {
             self.state = PlaybackState::Playing;
         }
     }
+
     pub fn set_clip(&mut self, clip: AudioClip) {
         self.clip = clip;
         self.revision = self.revision.wrapping_add(1);
     }
+
     pub const fn state(&self) -> PlaybackState {
         self.state
     }
+
     pub fn clip(&self) -> &AudioClip {
         &self.clip
     }
@@ -211,15 +235,19 @@ impl AudioScore {
             gains: [0.0; 8],
         }
     }
+
     pub fn layers(&self) -> &'static [Vec<f32>] {
         (self.provider)()
     }
+
     pub fn gains(&self) -> &[f32; 8] {
         &self.gains
     }
+
     pub fn set_gains(&mut self, gains: [f32; 8]) {
         self.gains = gains.map(unit);
     }
+
     pub(super) fn asset_identity(&self) -> usize {
         self.provider as usize
     }
@@ -282,6 +310,7 @@ struct ClipVoice {
 }
 impl Iterator for ClipVoice {
     type Item = f32;
+
     fn next(&mut self) -> Option<f32> {
         if self.cursor >= self.clip.frames() * 2 {
             if self.looping {
@@ -315,12 +344,15 @@ impl Source for ClipVoice {
     fn current_span_len(&self) -> Option<usize> {
         None
     }
+
     fn channels(&self) -> NonZero<u16> {
         NonZero::new(2).expect("stereo")
     }
+
     fn sample_rate(&self) -> NonZero<u32> {
         NonZero::new(SAMPLE_RATE).expect("sample rate")
     }
+
     fn total_duration(&self) -> Option<Duration> {
         (!self.looping).then(|| self.clip.duration())
     }

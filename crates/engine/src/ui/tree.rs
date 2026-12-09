@@ -1,11 +1,12 @@
 //! Retained, layered GUI tree with screen, world-surface and billboard roots.
+use glam::{Vec2, Vec3};
+
 use super::layout::{Axis, Layout, Rect, Style, UDim2};
 use crate::{
     assets::localization::Localization,
     presentation::ui::{TextAlign, Ui},
     world::scene::{Camera, Color},
 };
-use glam::{Vec2, Vec3};
 
 /// Stable identifier into the retained tree.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
@@ -43,6 +44,7 @@ impl TextLabel {
             align: TextAlign::Left,
         }
     }
+
     pub fn localized(key: &'static str, color: Color, size: f32) -> Self {
         Self {
             text: Content::Key(key),
@@ -51,6 +53,7 @@ impl TextLabel {
             align: TextAlign::Left,
         }
     }
+
     pub fn aligned(mut self, align: TextAlign) -> Self {
         self.align = align;
         self
@@ -164,6 +167,7 @@ impl GuiNode {
             children: Vec::new(),
         }
     }
+
     pub fn layout(mut self, layout: Layout) -> Self {
         self.layout = layout;
         self
@@ -182,6 +186,7 @@ impl GuiTree {
     pub fn new() -> Self {
         Self::default()
     }
+
     /// # Panics
     /// Panics if the supplied node is not a GUI placement root.
     pub fn add_root(&mut self, node: GuiNode) -> NodeId {
@@ -194,6 +199,7 @@ impl GuiTree {
         self.roots.push(id);
         id
     }
+
     /// # Panics
     /// Panics for an invalid parent or a nested placement root.
     pub fn add_child(&mut self, parent: NodeId, node: GuiNode) -> NodeId {
@@ -207,17 +213,21 @@ impl GuiTree {
         self.nodes[parent.0].children.push(id);
         id
     }
+
     /// Retrieve a retained GUI node by its stable identifier.
     pub fn get_node(&self, id: NodeId) -> &GuiNode {
         &self.nodes[id.0]
     }
+
     /// Retrieve a mutable retained GUI node by its stable identifier.
     pub fn get_node_mut(&mut self, id: NodeId) -> &mut GuiNode {
         &mut self.nodes[id.0]
     }
+
     pub fn set_visible(&mut self, id: NodeId, visible: bool) {
         self.get_node_mut(id).style.visible = visible;
     }
+
     /// # Panics
     /// Panics if this ID does not refer to a text control.
     pub fn set_text(&mut self, id: NodeId, value: impl Into<String>) {
@@ -227,6 +237,7 @@ impl GuiTree {
             _ => panic!("set_text requires a TextLabel or TextButton"),
         }
     }
+
     /// # Panics
     /// Panics if this ID does not refer to a text control.
     pub fn set_text_color(&mut self, id: NodeId, color: Color) {
@@ -236,6 +247,7 @@ impl GuiTree {
             _ => panic!("set_text_color requires a text control"),
         }
     }
+
     pub fn set_progress(&mut self, id: NodeId, value: f32) {
         if let Control::ProgressBar(bar) = &mut self.get_node_mut(id).control {
             bar.value = if value.is_finite() {
@@ -245,35 +257,42 @@ impl GuiTree {
             };
         }
     }
+
     pub fn set_frame(&mut self, id: NodeId, color: Color, opacity: f32) {
         if let Control::Frame(frame) = &mut self.get_node_mut(id).control {
             frame.color = color;
             frame.opacity = opacity.clamp(0.0, 1.0);
         }
     }
+
     pub fn set_segments(&mut self, id: NodeId, filled: u32) {
         if let Control::Segments(segments) = &mut self.get_node_mut(id).control {
             segments.filled = filled.min(segments.total);
         }
     }
+
     pub fn set_compass(&mut self, id: NodeId, heading: i32) {
         if let Control::Compass(compass) = &mut self.get_node_mut(id).control {
             compass.heading = heading.rem_euclid(360);
         }
     }
+
     pub fn set_crosshair_gap(&mut self, id: NodeId, gap: f32) {
         if let Control::Crosshair(crosshair) = &mut self.get_node_mut(id).control {
             crosshair.gap = gap.clamp(1.0, 80.0);
         }
     }
+
     pub fn set_world_position(&mut self, id: NodeId, position: Vec3) {
         if let Control::BillboardGui { world_position, .. } = &mut self.get_node_mut(id).control {
             *world_position = position;
         }
     }
+
     pub fn set_position(&mut self, id: NodeId, position: UDim2) {
         self.get_node_mut(id).style.position = position;
     }
+
     pub fn set_size(&mut self, id: NodeId, size: UDim2) {
         self.get_node_mut(id).style.size = size;
     }
@@ -353,6 +372,7 @@ impl GuiTree {
             self.draw_children(id, rect, scale, ui, localization, 0);
         }
     }
+
     fn draw_children(
         &mut self,
         parent: NodeId,
@@ -413,6 +433,7 @@ impl GuiTree {
             self.draw_children(child, bounds, scale, ui, localization, depth + 1);
         }
     }
+
     #[allow(clippy::too_many_lines)]
     fn draw_node(&mut self, id: NodeId, rect: Rect, scale: f32, ui: &mut Ui, loc: &Localization) {
         let logical = |p: Vec2| p * scale;
@@ -595,6 +616,7 @@ impl GuiTree {
             Control::ScreenGui | Control::BillboardGui { .. } | Control::SurfaceGui { .. } => {}
         }
     }
+
     /// Returns the topmost clickable TextButton at the provided physical pixel coordinate.
     pub fn hit_test(&self, physical_point: Vec2) -> Option<NodeId> {
         let point = physical_point / self.last_scale.max(0.001);
@@ -605,9 +627,11 @@ impl GuiTree {
             .max_by_key(|(_, _, z)| *z)
             .map(|(id, _, _)| *id)
     }
+
     pub fn len(&self) -> usize {
         self.nodes.len()
     }
+
     pub fn is_empty(&self) -> bool {
         self.nodes.is_empty()
     }

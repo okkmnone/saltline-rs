@@ -18,8 +18,9 @@ impl From<&HoldInteraction> for Relay {
 }
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::{math::Vector3, world::objects::InteractionSettings};
+
+    use super::*;
 
     #[test]
     fn relay_state_is_only_a_view_of_generic_interaction() {

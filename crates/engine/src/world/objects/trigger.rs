@@ -1,10 +1,11 @@
 //! A simple, object-owned proximity trigger for native fixed-step gameplay.
 //! All checks run on the owning GameObject, never an ECS global collider query.
+use glam::Vec3;
+
 use super::{
     component::{BehaviourContext, NativeBehaviour},
     hierarchy::GameObjectId,
 };
-use glam::Vec3;
 
 /// A planar (X/Z) circular trigger, suitable for dock and objective zones.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -24,12 +25,15 @@ impl ProximityTrigger {
             fired: false,
         }
     }
+
     pub fn reached(&self) -> bool {
         self.fired
     }
+
     pub fn reset(&mut self) {
         self.fired = false;
     }
+
     pub fn contains(&self, origin: Vec3, point: Vec3) -> bool {
         let dx = origin.x - point.x;
         let dz = origin.z - point.z;

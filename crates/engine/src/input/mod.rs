@@ -1,5 +1,6 @@
 //! Platform input state independent of widgets, UI layout and game-specific controls.
 use std::collections::HashSet;
+
 use winit::{
     event::{ElementState, MouseButton, MouseScrollDelta, WindowEvent},
     keyboard::{KeyCode, PhysicalKey},
@@ -31,6 +32,7 @@ impl UserInputService {
     pub fn new() -> Self {
         Self::default()
     }
+
     pub fn event(&mut self, event: &WindowEvent) {
         match event {
             WindowEvent::KeyboardInput { event, .. } => {
@@ -67,6 +69,7 @@ impl UserInputService {
             _ => {}
         }
     }
+
     pub fn set_key(&mut self, code: KeyCode, down: bool) {
         if down && self.held.insert(code) {
             self.pressed.insert(code);
@@ -81,6 +84,7 @@ impl UserInputService {
             });
         }
     }
+
     pub fn set_mouse(&mut self, button: MouseButton, down: bool) {
         if down && self.mouse_down.insert(button) {
             self.mouse_pressed.insert(button);
@@ -95,6 +99,7 @@ impl UserInputService {
             });
         }
     }
+
     /// Used by deterministic input/replay fixtures without OS window events.
     pub fn set_pointer(&mut self, x: f32, y: f32) {
         if x.is_finite() && y.is_finite() {
@@ -102,36 +107,46 @@ impl UserInputService {
             self.events.push(InputEvent::PointerMoved { x, y });
         }
     }
+
     pub fn focused(&self) -> bool {
         self.focused
     }
+
     pub fn key_down(&self, key: KeyCode) -> bool {
         self.held.contains(&key)
     }
+
     pub fn key_pressed(&self, key: KeyCode) -> bool {
         self.pressed.contains(&key)
     }
+
     pub fn mouse_down(&self, button: MouseButton) -> bool {
         self.mouse_down.contains(&button)
     }
+
     pub fn mouse_pressed(&self, button: MouseButton) -> bool {
         self.mouse_pressed.contains(&button)
     }
+
     pub fn pointer(&self) -> (f32, f32) {
         self.position
     }
+
     pub fn wheel(&self) -> f32 {
         self.wheel
     }
+
     pub fn events(&self) -> &[InputEvent] {
         &self.events
     }
+
     pub fn end_frame(&mut self) {
         self.pressed.clear();
         self.mouse_pressed.clear();
         self.wheel = 0.0;
         self.events.clear();
     }
+
     pub fn clear(&mut self) {
         self.held.clear();
         self.pressed.clear();

@@ -1,9 +1,10 @@
 //! Glyph rendering pass for a CJK Windows font atlas.
+use std::{borrow::Cow, mem::size_of};
+
 use crate::{
     assets::font::{ATLAS_SIZE, FontAtlas, TextVertex},
     presentation::ui::Ui,
 };
-use std::{borrow::Cow, mem::size_of};
 
 pub(super) struct FontRenderer {
     atlas: Option<FontAtlas>,
@@ -16,9 +17,9 @@ pub(super) struct FontRenderer {
 
 impl FontRenderer {
     pub fn new(device: &wgpu::Device, format: wgpu::TextureFormat) -> Self {
-        let atlas = FontAtlas::windows();
+        let atlas = FontAtlas::from_sys();
         let texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("runtime Windows CJK font atlas"),
+            label: Some("runtime System font atlas"),
             size: wgpu::Extent3d {
                 width: ATLAS_SIZE,
                 height: ATLAS_SIZE,
@@ -30,10 +31,11 @@ impl FontRenderer {
             format: wgpu::TextureFormat::R8Unorm,
             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
             view_formats: &[],
+            texture_binding_view_dimension: None,
         });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
-            label: Some("CJK font bilinear sampling"),
+            label: Some("font bilinear sampling"),
             mag_filter: wgpu::FilterMode::Linear,
             min_filter: wgpu::FilterMode::Linear,
             ..Default::default()
@@ -85,6 +87,7 @@ impl FontRenderer {
             capacity,
         }
     }
+
     pub fn prepare(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, ui: &Ui) -> u32 {
         let Some(atlas) = &mut self.atlas else {
             return 0;
@@ -120,6 +123,7 @@ impl FontRenderer {
         }
         vertices.len() as u32
     }
+
     pub fn draw<'a>(&'a self, pass: &mut wgpu::RenderPass<'a>, vertices: u32) {
         if vertices == 0 {
             return;
@@ -147,7 +151,7 @@ fn create_font_pipeline(
         immediate_size: 0,
     });
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-        label: Some("CJK text render pipeline"),
+        label: Some("text render pipeline"),
         layout: Some(&pipeline_layout),
         vertex: wgpu::VertexState {
             module: &shader,

@@ -1,9 +1,10 @@
 //! Native, reusable hold-to-interact GameObject component and behaviour.
+use glam::Vec3;
+
 use super::{
     component::{BehaviourContext, NativeBehaviour},
     hierarchy::GameObjectId,
 };
-use glam::Vec3;
 
 /// Camera-facing and proximity constraints for one interactable GameObject.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -56,16 +57,20 @@ impl HoldInteraction {
             complete: false,
         }
     }
+
     pub const fn progress(&self) -> f32 {
         self.progress
     }
+
     pub const fn complete(&self) -> bool {
         self.complete
     }
+
     pub fn reset(&mut self) {
         self.progress = 0.0;
         self.complete = false;
     }
+
     /// Eligibility check only; no gameplay side effects or global object query.
     pub fn can_focus(
         &self,

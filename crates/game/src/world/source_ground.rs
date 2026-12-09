@@ -161,21 +161,25 @@ impl MarksRaster {
             pixels: vec![0; resolution * resolution * 4],
         }
     }
+
     fn pixel_scale(&self) -> f32 {
         70.0 / self.resolution as f32
     }
+
     fn world_at(&self, x: usize, y: usize) -> [f32; 2] {
         [
             -40.0 + (x as f32 + 0.5) * 70.0 / self.resolution as f32,
             -30.0 + (y as f32 + 0.5) * 60.0 / self.resolution as f32,
         ]
     }
+
     fn add(&mut self, x: usize, y: usize, channel: usize, coverage: f32) {
         let at = (y * self.resolution + x) * 4;
         let value = (coverage.clamp(0.0, 1.0) * 255.0 + 0.5) as u16;
         self.pixels[at + channel] = (u16::from(self.pixels[at + channel]) + value).min(255) as u8;
         self.pixels[at + 3] = self.pixels[at + 3].max(value.min(255) as u8);
     }
+
     fn line(&mut self, line: MarkLine) {
         let px = self.pixel_scale();
         let radius = line.width * 0.5 + px * 0.8;
@@ -216,6 +220,7 @@ impl MarksRaster {
             }
         }
     }
+
     fn dashed_line(
         &mut self,
         a: [f32; 2],
@@ -250,6 +255,7 @@ impl MarksRaster {
             index += 1;
         }
     }
+
     fn rect_outline(&mut self, x0: f32, y0: f32, x1: f32, y1: f32, width: f32, channel: usize) {
         self.line(MarkLine {
             a: [x0, y0],
@@ -280,6 +286,7 @@ impl MarksRaster {
             opacity: 1.0,
         });
     }
+
     fn rect_fill(&mut self, x0: f32, y0: f32, x1: f32, y1: f32, channel: usize) {
         let min_x = (((x0 + 40.0) / 70.0) * self.resolution as f32)
             .floor()
@@ -299,6 +306,7 @@ impl MarksRaster {
             }
         }
     }
+
     fn polygon(&mut self, vertices: &[[f32; 2]], channel: usize) {
         let bounds = |axis: usize, origin: f32, span: f32| {
             let index = |coordinate: f32| {
@@ -329,6 +337,7 @@ impl MarksRaster {
             }
         }
     }
+
     fn quadratic(
         &mut self,
         a: [f32; 2],
@@ -356,6 +365,7 @@ impl MarksRaster {
             previous = current;
         }
     }
+
     fn text(
         &mut self,
         text: &str,
@@ -407,6 +417,7 @@ impl MarksRaster {
             x += glyph_width + spacing;
         }
     }
+
     fn finish(self) -> TextureSource {
         TextureSource {
             width: self.resolution as u32,

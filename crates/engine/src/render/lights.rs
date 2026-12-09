@@ -1,8 +1,10 @@
 //! Bounded, scene-owned point-light uniform shared by all world material instances.
-use crate::world::scene::{Camera, Scene};
 #[cfg(test)]
 use std::mem::size_of;
+
 use wgpu::util::DeviceExt;
+
+use crate::world::scene::{Camera, Scene};
 
 const MAX_LIGHTS: usize = 8;
 

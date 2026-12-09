@@ -1,7 +1,8 @@
 //! Deterministic procedural outdoor rain: filtered beds, dense drops and splash ticks.
 //! The source rain synthesizer uses two independent six-second channels.
-use crate::platform::audio::SAMPLE_RATE;
 use std::sync::OnceLock;
+
+use crate::platform::audio::SAMPLE_RATE;
 
 const RATE: usize = 32_000;
 const LENGTH: usize = RATE * 6;
@@ -15,6 +16,7 @@ impl Random {
         t ^= t.wrapping_add((t ^ (t >> 7)).wrapping_mul(t | 61));
         (t ^ (t >> 14)) as f32 / 4_294_967_296.0
     }
+
     fn range(&mut self, min: f32, max: f32) -> f32 {
         min + self.next() * (max - min)
     }

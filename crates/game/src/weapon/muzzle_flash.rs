@@ -1,9 +1,10 @@
 //! Source N_() eight additive, shader-masked muzzle planes.
-use super::spec::WeaponKind;
 use engine::{
     math::{Matrix4x4, Quaternion, Vector3},
     world::scene::{Color, Instance, MeshSource, MeshVertex, Scene, Surface},
 };
+
+use super::spec::WeaponKind;
 
 pub(crate) fn muzzle_mesh() -> MeshSource {
     let mut mesh = MeshSource {

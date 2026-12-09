@@ -46,6 +46,7 @@ impl Ui {
             top_left_inset: 0.0,
         }
     }
+
     /// Set current Windows per-monitor DPI scale, safely clamped.
     pub fn set_dpi_scale(&mut self, dpi: f32) {
         self.dpi_scale = if dpi.is_finite() {
@@ -54,16 +55,20 @@ impl Ui {
             1.0
         };
     }
+
     pub fn dpi_scale(&self) -> f32 {
         self.dpi_scale
     }
+
     /// Reserve the upper-left area used by engine-owned overlays.
     pub fn reserve_top_left(&mut self, height: f32) {
         self.top_left_inset = self.top_left_inset.max(height.max(0.0));
     }
+
     pub fn top_left_inset(&self) -> f32 {
         self.top_left_inset
     }
+
     pub fn rect(&mut self, x: f32, y: f32, w: f32, h: f32, color: Color, alpha: f32) {
         if w <= 0.0 || h <= 0.0 {
             return;
@@ -77,12 +82,14 @@ impl Ui {
             self.vertices.push(UiVertex { pos: p, color: c });
         }
     }
+
     pub fn outline(&mut self, x: f32, y: f32, w: f32, h: f32, color: Color, alpha: f32) {
         self.rect(x, y, w, 2.0, color, alpha);
         self.rect(x, y + h - 2.0, w, 2.0, color, alpha);
         self.rect(x, y, 2.0, h, color, alpha);
         self.rect(x + w - 2.0, y, 2.0, h, color, alpha);
     }
+
     fn push_text(&mut self, s: &str, x: f32, y: f32, scale: f32, color: Color, align: TextAlign) {
         if s.is_empty() {
             return;
@@ -96,15 +103,19 @@ impl Ui {
             align,
         });
     }
+
     pub fn text(&mut self, s: &str, x: f32, y: f32, scale: f32, color: Color) {
         self.push_text(s, x, y, scale, color, TextAlign::Left);
     }
+
     pub fn centered(&mut self, s: &str, y: f32, scale: f32, color: Color) {
         self.push_text(s, self.width * 0.5, y, scale, color, TextAlign::Center);
     }
+
     pub fn right(&mut self, s: &str, x_right: f32, y: f32, scale: f32, color: Color) {
         self.push_text(s, x_right, y, scale, color, TextAlign::Right);
     }
+
     pub fn crosshair(&mut self, gap: f32, color: Color) {
         let x = self.width * 0.5;
         let y = self.height * 0.5;

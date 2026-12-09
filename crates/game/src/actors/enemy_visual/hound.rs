@@ -357,9 +357,10 @@ pub(super) fn build(asset: &mut GeneratedAsset, ctx: &mut GenerationContext) {
 
 #[cfg(test)]
 mod tests {
+    use engine::assets::pcg::generate;
+
     use super::*;
     use crate::actors::{enemies::EnemyKind, enemy_visual::EnemyVisual};
-    use engine::assets::pcg::generate;
 
     #[test]
     fn source_hound_hull_panels_and_head_lens_have_browser_proportions() {

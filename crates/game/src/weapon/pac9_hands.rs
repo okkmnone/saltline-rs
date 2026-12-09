@@ -1,12 +1,13 @@
 //! Source-keyed PAC-9 support-hand motion, independent of the receiver mesh.
+use engine::{
+    math::{Matrix3x3, Matrix4x4, Quaternion, Vector3},
+    world::scene::{Color, Primitive, Scene},
+};
+
 use super::{
     pac9_fingers::{FINGERS, LEFT_FINGER_POSES, source_joints},
     pac9_materials as mat,
     spec::WeaponKind,
-};
-use engine::{
-    math::{Matrix3x3, Matrix4x4, Quaternion, Vector3},
-    world::scene::{Color, Primitive, Scene},
 };
 
 const PALM_OFFSET: Vector3 = Vector3::new(0.0, -0.015, -0.055);

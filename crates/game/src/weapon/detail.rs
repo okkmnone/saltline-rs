@@ -1,10 +1,11 @@
 //! Procedural weapon mechanical details; the shared hands live in arm_rig.rs.
-use super::spec::WeaponKind;
 use engine::{
     assets::pcg::{GeneratedAsset, GenerationContext, Quality},
     math::Vector3,
     world::scene::{Color, Surface},
 };
+
+use super::spec::WeaponKind;
 
 pub(super) fn finish(
     model: &mut GeneratedAsset,

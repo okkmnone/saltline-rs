@@ -1,4 +1,5 @@
 use std::mem::size_of;
+
 use wgpu::util::DeviceExt;
 
 pub use crate::world::scene::MeshVertex as Vertex;
@@ -48,6 +49,7 @@ impl GpuMesh {
             previous_instances: Vec::new(),
         }
     }
+
     pub fn upload(
         &mut self,
         device: &wgpu::Device,

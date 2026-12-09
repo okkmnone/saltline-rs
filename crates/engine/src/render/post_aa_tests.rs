@@ -1,6 +1,8 @@
 use super::*;
-use crate::render::atmosphere::tests::{clear, pixel, test_device};
-use crate::world::scene::ColorGrade;
+use crate::{
+    render::atmosphere::tests::{clear, pixel, test_device},
+    world::scene::ColorGrade,
+};
 
 #[test]
 #[ignore = "bounded 8x8 GPU final display encoding validation"]

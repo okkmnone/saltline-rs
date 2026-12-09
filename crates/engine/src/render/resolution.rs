@@ -1,5 +1,6 @@
 //! Low-cost world-only dynamic resolution; HUD remains full physical resolution.
 use std::{borrow::Cow, cell::Cell};
+
 use wgpu::util::DeviceExt;
 
 use super::{
@@ -562,6 +563,7 @@ impl ResolutionPass {
         }
         self.motion_settings = motion.then(|| MotionSettings::new(device));
     }
+
     pub fn set_motion_blur(&mut self, enabled: bool) {
         if let Some(settings) = &mut self.motion_settings
             && settings.enabled != enabled
@@ -571,6 +573,7 @@ impl ResolutionPass {
             self.targets = None;
         }
     }
+
     pub fn update_motion(
         &mut self,
         queue: &wgpu::Queue,
@@ -582,6 +585,7 @@ impl ResolutionPass {
             settings.update(queue, camera, aspect, time);
         }
     }
+
     pub fn replay_depth_views(
         &self,
     ) -> Option<(&wgpu::TextureView, &wgpu::TextureView, &wgpu::TextureView)> {
@@ -594,6 +598,7 @@ impl ResolutionPass {
             )
         })
     }
+
     pub fn resolve_world_depth(&self, encoder: &mut wgpu::CommandEncoder) {
         if let Some(t) = &self.targets
             && let Some(ms) = &t.msaa
@@ -601,6 +606,7 @@ impl ResolutionPass {
             ms.resolve_depth(encoder, &t.depth);
         }
     }
+
     pub fn resolve_scene(&self, encoder: &mut wgpu::CommandEncoder) {
         if let Some(t) = &self.targets
             && let Some(ms) = &t.msaa
@@ -608,6 +614,7 @@ impl ResolutionPass {
             ms.resolve_scene(encoder, &t.view, &t.linear_depth);
         }
     }
+
     pub fn configure_atmosphere(
         &mut self,
         device: &wgpu::Device,
@@ -617,11 +624,13 @@ impl ResolutionPass {
         self.atmosphere_settings =
             (steps > 0).then(|| AtmosphereSettings::new(device, shadow, steps));
     }
+
     pub fn set_ao_taps(&mut self, taps: u32) {
         if let Some(settings) = &mut self.atmosphere_settings {
             settings.ao_taps = taps;
         }
     }
+
     pub fn set_atmosphere(
         &self,
         queue: &wgpu::Queue,
@@ -639,17 +648,21 @@ impl ResolutionPass {
             settings.update(queue, camera, aspect, sun, fog, grade);
         }
     }
+
     pub fn draw_atmosphere(&self, encoder: &mut wgpu::CommandEncoder, shadow: &ShadowPass) {
         if let Some(atmosphere) = self.targets.as_ref().and_then(|t| t.atmosphere.as_ref()) {
             atmosphere.draw(encoder, shadow, self.current_adaptation.get());
         }
     }
+
     pub fn set_pixel_budget(&mut self, budget: u32) {
         self.pixel_budget = Some(budget);
     }
+
     pub fn set_dynamic_scale(&mut self, scale: f32) {
         self.dynamic_scale = scale.clamp(0.6, 1.0);
     }
+
     pub fn set_drawable_dpi(&mut self, dpi: f64) {
         self.drawable_scale = if dpi.is_finite() && dpi > 2.0 {
             (2.0 / dpi) as f32
@@ -657,6 +670,7 @@ impl ResolutionPass {
             1.0
         };
     }
+
     pub fn effective_scale(&self, width: u32, height: u32) -> f32 {
         budgeted_scale(
             width,
@@ -665,6 +679,7 @@ impl ResolutionPass {
             self.pixel_budget,
         )
     }
+
     pub fn ensure(
         &mut self,
         device: &wgpu::Device,
@@ -767,6 +782,7 @@ impl ResolutionPass {
             aa,
         });
     }
+
     fn composite_bindings(
         &self,
         device: &wgpu::Device,
@@ -817,6 +833,7 @@ impl ResolutionPass {
             })
         })
     }
+
     fn exposure_bindings(
         &self,
         device: &wgpu::Device,
@@ -881,6 +898,7 @@ impl ResolutionPass {
                     | wgpu::TextureUsages::TEXTURE_BINDING
                     | wgpu::TextureUsages::COPY_SRC,
                 view_formats: &[],
+                texture_binding_view_dimension: None,
             })
             .create_view(&wgpu::TextureViewDescriptor::default())
     }
@@ -904,6 +922,7 @@ impl ResolutionPass {
             (full_color, full_depth, full_color)
         }
     }
+
     pub fn viewmodel_depth<'a>(&'a self, fallback: &'a wgpu::TextureView) -> &'a wgpu::TextureView {
         self.targets
             .as_ref()
@@ -1057,6 +1076,7 @@ mod tests {
             format: output_format,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
             view_formats: &[],
+            texture_binding_view_dimension: None,
         });
         let output_view = output.create_view(&Default::default());
         let staging = device.create_buffer(&wgpu::BufferDescriptor {

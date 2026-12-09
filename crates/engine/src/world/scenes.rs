@@ -4,9 +4,10 @@
 //! activation; components, native behaviours, prefabs, transforms and the
 //! renderer continue to use ObjectWorld without an ECS or a second object table.
 
-use super::objects::{GameObjectId, ObjectWorld};
 use slotmap::{SlotMap, new_key_type};
 use thiserror::Error;
+
+use super::objects::{GameObjectId, ObjectWorld};
 
 new_key_type! {
     /// Generational handle to a registered scene root.

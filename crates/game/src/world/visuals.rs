@@ -1,6 +1,8 @@
 //! Saltline-specific GPU content: authored mesh profiles, material mask and shaders.
 //! This module owns the original source profiles. The renderer sees only generic
 //! immutable mesh/texture sources and programmable shader passes.
+use std::sync::{Arc, OnceLock};
+
 use engine::{
     GraphicQuality,
     math::Vector3,
@@ -8,7 +10,6 @@ use engine::{
         Color, ColorGrade, MeshSource, MeshVertex as Vertex, TextureSource, VisualAssets,
     },
 };
-use std::sync::{Arc, OnceLock};
 
 // Browser PAC-9 Vv()/EC()/C_() vertex-color multipliers. These values are
 // intentionally greater than one: the source multiplies them by the
@@ -1173,8 +1174,9 @@ mod source_geometry_tests {
 
     #[test]
     fn wrist_mesh_starts_at_palm_and_curves_into_both_forearms() {
-        use crate::weapon::pac9_forearm::bend_wrist;
         use Vector3;
+
+        use crate::weapon::pac9_forearm::bend_wrist;
         let (palm, _) = glove_palm();
         assert!(
             palm[..25]

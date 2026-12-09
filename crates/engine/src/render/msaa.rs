@@ -40,6 +40,7 @@ impl Sampling {
         samples: 1,
         depth_strategy: DepthStrategy::Direct,
     };
+
     pub fn for_adapter(adapter: &wgpu::Adapter, formats: Formats, requested: u32) -> Self {
         let count = select_count(requested, |n| {
             [formats.color, formats.depth, formats.linear]
@@ -74,6 +75,7 @@ impl Sampling {
             },
         }
     }
+
     /// Consumers may force the conservative path after a driver-specific failure.
     pub const fn with_depth_replay(self) -> Self {
         Self {
@@ -85,6 +87,7 @@ impl Sampling {
             ..self
         }
     }
+
     pub const fn replay_depth(self) -> bool {
         matches!(self.depth_strategy, DepthStrategy::Replay)
     }
@@ -141,6 +144,7 @@ fn attachment(
             format,
             usage,
             view_formats: &[],
+            texture_binding_view_dimension: None,
         })
         .create_view(&Default::default())
 }
@@ -198,6 +202,7 @@ impl Multisampled {
             resolve,
         }
     }
+
     fn depth_resolve(
         device: &wgpu::Device,
         formats: Formats,
@@ -269,6 +274,7 @@ impl Multisampled {
             depth_bind,
         }
     }
+
     /// Resolve the original hardware depth before optional overlay geometry.
     /// Returns false when the caller must replay depth instead.
     pub fn resolve_depth(
@@ -296,6 +302,7 @@ impl Multisampled {
         pass.draw(0..3, 0..1);
         true
     }
+
     /// Resolve color by hardware averaging, and scalar depth by sample zero.
     /// Returns false if the scalar depth must be supplied by caller replay.
     pub fn resolve_scene(

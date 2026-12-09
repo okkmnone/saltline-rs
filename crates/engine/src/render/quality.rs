@@ -128,6 +128,7 @@ impl GraphicQuality {
             _ => 16,
         }
     }
+
     /// Source internal-render pixel caps, applied to physical drawable pixels.
     pub const fn pixel_budget(self) -> u32 {
         match self {

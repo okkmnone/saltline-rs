@@ -1,6 +1,8 @@
 //! Browser ab() triangular gable skins, in world metres.
-use engine::math::Vector3;
-use engine::world::scene::{MeshSource, MeshVertex};
+use engine::{
+    math::Vector3,
+    world::scene::{MeshSource, MeshVertex},
+};
 
 /// Exact source ridge and eave boundaries; fan aperture remains a separate gap.
 pub fn mesh() -> MeshSource {

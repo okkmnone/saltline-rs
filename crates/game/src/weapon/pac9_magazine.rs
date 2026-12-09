@@ -1,10 +1,11 @@
 //! PAC-9 detachable magazine geometry driven by the native reload clock.
 
-use super::pac9_materials as mat;
 use engine::{
     math::{Matrix4x4, Quaternion, Vector3},
     world::scene::{MeshSource, MeshVertex, Primitive, Scene},
 };
+
+use super::pac9_materials as mat;
 
 const MAG_OUT_SECONDS: f32 = 0.47;
 #[cfg(test)]

@@ -3,20 +3,17 @@
 mod builder;
 use engine::{
     assets::localization::Localization,
-    math::Vector2,
+    math::{Vector2, Vector3},
     presentation::ui::{TextAlign, Ui},
-    ui::tween::{EasingDirection, EasingStyle, TweenInfo, TweenService, TweenValue},
-    world::scene::{Camera, Color},
-};
-use engine::{
-    math::Vector3,
     ui::{
         layout::{Axis, Layout, Style, UDim2},
         tree::{
             Compass, Control, Crosshair, Frame, GuiNode, GuiTree, NodeId, ProgressBar, Segments,
             TextButton, TextLabel,
         },
+        tween::{EasingDirection, EasingStyle, TweenInfo, TweenService, TweenValue},
     },
+    world::scene::{Camera, Color},
 };
 
 const BONE: Color = Color::rgb(0.91, 0.89, 0.85);
@@ -323,6 +320,7 @@ impl TacticalUi {
             None
         }
     }
+
     /// Action buttons are real retained controls, not painted inert rectangles.
     pub fn on_action(&mut self, action: HudAction) {
         match action {
@@ -349,11 +347,13 @@ impl TacticalUi {
             _ => {}
         }
     }
+
     /// Advance all retained UI tweens using simulation time, never wall-clock
     /// time or a browser timer. Repeated rendering is side-effect free.
     pub fn advance(&mut self, dt: f32) {
         self.tweens.advance(&mut self.tree, dt);
     }
+
     /// Update the retained nodes from model data and submit engine GPU commands.
     #[allow(clippy::too_many_lines)]
     pub fn present(&mut self, model: &HudModel, ui: &mut Ui, camera: Camera, loc: &Localization) {
@@ -627,6 +627,7 @@ impl TacticalUi {
         }
         self.tree.render(ui, loc, camera);
     }
+
     #[cfg(test)]
     pub fn control_count(&self) -> usize {
         self.tree.len()

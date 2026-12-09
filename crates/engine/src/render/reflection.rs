@@ -4,14 +4,16 @@
 //! mirrors a normal camera and renders the existing meshes into a sampled
 //! color target, without shipping any authored water materials or coordinates.
 
+use std::{borrow::Cow, mem::size_of};
+
+use glam::{Mat4, Vec3};
+use wgpu::util::DeviceExt;
+
 use super::{
     environment::EnvironmentLighting,
     graphics::{CameraUniform, ProceduralMaterialGpu},
 };
 use crate::world::scene::Camera;
-use glam::{Mat4, Vec3};
-use std::{borrow::Cow, mem::size_of};
-use wgpu::util::DeviceExt;
 
 struct ReflectionMip {
     level: u32,
@@ -309,6 +311,7 @@ impl PlanarReflection {
                 format,
                 usage: wgpu::TextureUsages::TEXTURE_BINDING,
                 view_formats: &[],
+                texture_binding_view_dimension: None,
             })
             .create_view(&wgpu::TextureViewDescriptor::default());
         ReflectionInit {
@@ -627,6 +630,7 @@ impl PlanarReflection {
                     | wgpu::TextureUsages::TEXTURE_BINDING
                     | wgpu::TextureUsages::COPY_DST,
                 view_formats: &[],
+                texture_binding_view_dimension: None,
             });
             let scratch_texture = device.create_texture(&wgpu::TextureDescriptor {
                 label: Some("planar reflection mip downsample scratch"),
@@ -641,6 +645,7 @@ impl PlanarReflection {
                 format,
                 usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
                 view_formats: &[],
+                texture_binding_view_dimension: None,
             });
             let color = source_texture.create_view(&wgpu::TextureViewDescriptor {
                 label: Some("base mirror render mip 0"),
@@ -666,6 +671,7 @@ impl PlanarReflection {
                     format: wgpu::TextureFormat::Depth24Plus,
                     usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
                     view_formats: &[],
+                    texture_binding_view_dimension: None,
                 })
                 .create_view(&wgpu::TextureViewDescriptor::default());
             let linear_depth = device
@@ -682,6 +688,7 @@ impl PlanarReflection {
                     format: wgpu::TextureFormat::R16Float,
                     usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
                     view_formats: &[],
+                    texture_binding_view_dimension: None,
                 })
                 .create_view(&wgpu::TextureViewDescriptor::default());
             self.targets = Some(ReflectionTargets {

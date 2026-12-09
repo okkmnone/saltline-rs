@@ -6,11 +6,14 @@ pub mod prefabs;
 pub mod rain;
 pub mod textures;
 
-use crate::GraphicQuality;
-use crate::world::scene::{Color, Instance, Primitive, Scene, Surface};
 use glam::{Mat4, Quat, Vec3};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
+
+use crate::{
+    GraphicQuality,
+    world::scene::{Color, Instance, Primitive, Scene, Surface},
+};
 
 /// Limits complexity of a generated asset for different hardware targets.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,15 +56,19 @@ impl GenerationContext {
             quality,
         }
     }
+
     pub fn f32(&mut self, min: f32, max: f32) -> f32 {
         self.rng.random_range(min..max)
     }
+
     pub fn usize(&mut self, min: usize, max_exclusive: usize) -> usize {
         self.rng.random_range(min..max_exclusive)
     }
+
     pub fn chance(&mut self, probability: f64) -> bool {
         self.rng.random_bool(probability.clamp(0.0, 1.0))
     }
+
     pub fn fork(&mut self) -> Self {
         Self::seeded(self.rng.random::<u64>(), self.quality)
     }
@@ -99,6 +106,7 @@ impl GeneratedAsset {
             surface: Surface::DEFAULT,
         });
     }
+
     pub fn add_surface(
         &mut self,
         shape: Primitive,
@@ -113,21 +121,25 @@ impl GeneratedAsset {
             part.surface = surface;
         }
     }
+
     pub fn box_at(&mut self, pos: Vec3, size: Vec3, color: Color) {
         self.add(Primitive::Box, pos, size, Quat::IDENTITY, color);
     }
+
     pub fn material_box(&mut self, pos: Vec3, size: Vec3, color: Color, surface: Surface) {
         self.box_at(pos, size, color);
         if let Some(part) = self.parts.last_mut() {
             part.surface = surface;
         }
     }
+
     pub fn material_cylinder(&mut self, pos: Vec3, r: f32, h: f32, color: Color, surface: Surface) {
         self.cylinder(pos, r, h, color);
         if let Some(part) = self.parts.last_mut() {
             part.surface = surface;
         }
     }
+
     pub fn cylinder(&mut self, pos: Vec3, r: f32, h: f32, color: Color) {
         self.add(
             Primitive::Cylinder,
@@ -137,6 +149,7 @@ impl GeneratedAsset {
             color,
         );
     }
+
     pub fn emissive(
         &mut self,
         shape: Primitive,
@@ -153,6 +166,7 @@ impl GeneratedAsset {
             surface: Surface::DEFAULT,
         });
     }
+
     pub fn beam(&mut self, start: Vec3, end: Vec3, width: f32, color: Color) {
         let delta = end - start;
         let len = delta.length();
@@ -166,6 +180,7 @@ impl GeneratedAsset {
             );
         }
     }
+
     pub fn append(&mut self, other: &Self, local: Mat4) {
         self.parts
             .extend(other.parts.iter().cloned().map(|mut part| {
@@ -173,6 +188,7 @@ impl GeneratedAsset {
                 part
             }));
     }
+
     pub fn instance(&self, scene: &mut Scene, world: Mat4) {
         for part in &self.parts {
             scene.instances[part.shape.index()].push(Instance::with_surface(
@@ -183,9 +199,11 @@ impl GeneratedAsset {
             ));
         }
     }
+
     pub fn len(&self) -> usize {
         self.parts.len()
     }
+
     pub fn is_empty(&self) -> bool {
         self.parts.is_empty()
     }

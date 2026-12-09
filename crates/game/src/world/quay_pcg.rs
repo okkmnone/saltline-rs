@@ -481,8 +481,9 @@ impl GenerateAsset for SourceQuay {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::assets::pcg::generate;
+
+    use super::*;
 
     #[test]
     fn source_quay_has_six_mooring_bollards_and_both_longitudinal_rails() {

@@ -1,11 +1,12 @@
 //! Saltline-specific sound identities and browser-derived synthesis.
 //! The engine receives only numbered clips; it knows no weapon or enemy types.
 pub(crate) mod music;
+use std::sync::OnceLock;
+
 use engine::{
     math::Vector3,
     platform::audio::{AudioEvent as EngineEvent, SoundBank, SoundId},
 };
-use std::sync::OnceLock;
 
 /// Authored source-game sound identities, independent of the generic mixer.
 #[repr(u16)]
@@ -91,6 +92,7 @@ impl SoundCue {
         Self::ImpactGlass,
         Self::ImpactWater,
     ];
+
     pub const fn id(self) -> SoundId {
         SoundId(self as u16)
     }
@@ -113,6 +115,7 @@ impl AudioEvent {
             gain: 1.0,
         }
     }
+
     pub const fn local(cue: SoundCue) -> Self {
         Self {
             cue,

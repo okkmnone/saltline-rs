@@ -21,7 +21,7 @@ pub struct FrameDiagnostics {
 impl Default for FrameDiagnostics {
     fn default() -> Self {
         Self {
-            visible: true,
+            visible: false,
             fps: 0.0,
             average_frame_ms: 0.0,
             sample_frames: 0,
@@ -35,6 +35,7 @@ impl FrameDiagnostics {
     pub fn toggle(&mut self) {
         self.visible = !self.visible;
     }
+
     /// Collect actual elapsed wall-clock time rather than simulation time.
     pub fn on_frame(&mut self, elapsed_seconds: f32) {
         if !elapsed_seconds.is_finite() || elapsed_seconds <= 0.0 {
@@ -50,6 +51,7 @@ impl FrameDiagnostics {
             self.sample_frames = 0;
         }
     }
+
     /// Draw on top of the game HUD, leaving the objective panel unobscured.
     pub fn draw(&self, ui: &mut Ui, scene: &Scene, dpi: f64) {
         if !self.visible {
@@ -89,6 +91,7 @@ impl FrameDiagnostics {
         ui.text(&format!("DPI: {:.0}%", dpi * 100.0), 16.0, 83.0, 1.5, light);
         ui.text("F3: DEBUG OFF", 256.0, 8.0, 1.15, light);
     }
+
     /// Report the actual WGPU world target next to the full-resolution viewport.
     pub fn draw_with_scale(&self, ui: &mut Ui, scene: &Scene, dpi: f64, scale: f32) {
         self.draw(ui, scene, dpi);
@@ -103,6 +106,7 @@ impl FrameDiagnostics {
             );
         }
     }
+
     pub const fn reserved_top_left(&self) -> f32 {
         if self.visible { DEBUG_INSET_PX } else { 0.0 }
     }

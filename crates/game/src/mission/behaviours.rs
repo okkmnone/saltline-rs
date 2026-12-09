@@ -1,5 +1,7 @@
 //! Native NativeBehaviour adapters for object-owned core mechanics.
 //! Explicit phases preserve gameplay update order without ECS scheduling.
+use std::sync::Arc;
+
 use engine::{
     math::Vector3,
     platform::input::Input,
@@ -8,7 +10,6 @@ use engine::{
         physics::CollisionWorld,
     },
 };
-use std::sync::Arc;
 use winit::keyboard::KeyCode;
 
 use crate::{

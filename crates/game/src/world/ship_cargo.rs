@@ -148,8 +148,9 @@ impl GenerateAsset for ShipDeckCargo {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::assets::pcg::generate;
+
+    use super::*;
     #[test]
     fn freighter_cargo_is_colored_corrugated_and_anchored_on_deck() {
         let a = generate(&ShipDeckCargo, 47, Quality::Low);

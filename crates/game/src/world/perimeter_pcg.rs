@@ -469,8 +469,9 @@ impl GenerateAsset for GateControl {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::assets::pcg::generate;
+
+    use super::*;
     #[test]
     fn source_booth_is_glazed_furnished_and_not_a_solid_cube() {
         let low = generate(&GateControl, 1, Quality::Low);

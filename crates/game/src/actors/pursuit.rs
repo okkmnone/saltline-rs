@@ -66,8 +66,9 @@ impl PursuitRoute {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use engine::{math::Vector2, world::navigation::GridBounds};
+
+    use super::*;
 
     fn wall_fixture() -> (CollisionWorld, NavigationGrid) {
         let mut physics = CollisionWorld::default();

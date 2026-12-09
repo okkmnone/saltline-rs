@@ -11,12 +11,15 @@ impl UDim {
     pub const fn new(scale: f32, offset: f32) -> Self {
         Self { scale, offset }
     }
+
     pub const fn pixels(value: f32) -> Self {
         Self::new(0.0, value)
     }
+
     pub const fn percent(value: f32) -> Self {
         Self::new(value, 0.0)
     }
+
     pub fn resolve(self, parent: f32) -> f32 {
         self.scale * parent + self.offset
     }
@@ -35,12 +38,15 @@ impl UDim2 {
             y: UDim::new(ys, yo),
         }
     }
+
     pub const fn pixels(x: f32, y: f32) -> Self {
         Self::new(0.0, x, 0.0, y)
     }
+
     pub const fn scale(x: f32, y: f32) -> Self {
         Self::new(x, 0.0, y, 0.0)
     }
+
     pub fn resolve(self, parent: Vec2) -> Vec2 {
         Vec2::new(self.x.resolve(parent.x), self.y.resolve(parent.y))
     }
@@ -89,10 +95,12 @@ impl Style {
             ..Self::default()
         }
     }
+
     pub fn anchor(mut self, x: f32, y: f32) -> Self {
         self.anchor = Vec2::new(x, y);
         self
     }
+
     pub fn layer(mut self, z_index: i32) -> Self {
         self.z_index = z_index;
         self

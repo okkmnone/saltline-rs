@@ -84,6 +84,8 @@ mod tests {
     #[test]
     #[ignore = "manual small WGPU generic engine fallback capture"]
     fn generic_renderer_works_without_any_game_content() {
+        use std::sync::Arc;
+
         use crate::{
             assets::pcg::{
                 Quality,
@@ -95,7 +97,6 @@ mod tests {
             render::offscreen::ScreenshotRenderer,
             world::scene::{Camera, Color, Scene, Surface},
         };
-        use std::sync::Arc;
         let mut frame = Scene::default();
         frame.add_surface(
             crate::world::scene::Primitive::Sphere,
@@ -173,8 +174,9 @@ mod tests {
     fn neutral_visual_pack(
         different_texture: crate::world::scene::TextureSource,
     ) -> crate::world::scene::VisualAssets {
-        use crate::world::scene::{Color, VisualAssets};
         use glam::Vec3;
+
+        use crate::world::scene::{Color, VisualAssets};
         VisualAssets {
             custom_meshes: std::array::from_fn(|_| None),
             translucent_mesh: None,
