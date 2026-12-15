@@ -133,7 +133,6 @@ fn target(device: &wgpu::Device, size: (u32, u32)) -> wgpu::TextureView {
             format: wgpu::TextureFormat::Rgba16Float,
             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::RENDER_ATTACHMENT,
             view_formats: &[],
-            texture_binding_view_dimension: None,
         })
         .create_view(&Default::default())
 }

@@ -2,7 +2,7 @@
 use glam::Mat4;
 
 use super::atmosphere::{bind, buf, draw, pipeline, target, tex};
-use crate::{util, world::scene::Camera};
+use crate::world::scene::Camera;
 
 fn shader(device: &wgpu::Device) -> wgpu::ShaderModule {
     device.create_shader_module(wgpu::ShaderModuleDescriptor {
@@ -156,7 +156,7 @@ impl PostAa {
             wgpu::TextureFormat::Rgba8Unorm,
             "encoded LDR and luma before FXAA",
         );
-        let entry = if util::is_srgb(&format) {
+        let entry = if format.is_srgb() {
             "fs_fxaa_srgb"
         } else {
             "fs_fxaa_unorm"

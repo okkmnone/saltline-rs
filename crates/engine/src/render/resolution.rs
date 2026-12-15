@@ -898,7 +898,6 @@ impl ResolutionPass {
                     | wgpu::TextureUsages::TEXTURE_BINDING
                     | wgpu::TextureUsages::COPY_SRC,
                 view_formats: &[],
-                texture_binding_view_dimension: None,
             })
             .create_view(&wgpu::TextureViewDescriptor::default())
     }
@@ -1076,7 +1075,6 @@ mod tests {
             format: output_format,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
             view_formats: &[],
-            texture_binding_view_dimension: None,
         });
         let output_view = output.create_view(&Default::default());
         let staging = device.create_buffer(&wgpu::BufferDescriptor {

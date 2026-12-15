@@ -14,7 +14,6 @@ pub mod presentation;
 pub mod render;
 pub mod testing;
 pub mod ui;
-pub mod util;
 pub mod world;
 
 pub use platform::{

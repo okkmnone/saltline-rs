@@ -12,7 +12,6 @@ use crate::{
     error::{EngineError, Result},
     platform::config::Config,
     presentation::ui::Ui,
-    util,
     world::scene::{Camera, Scene},
 };
 
@@ -49,17 +48,17 @@ impl Renderer {
             })
             .await
             .map_err(|e| EngineError::Gpu(e.to_string()))?;
-        let caps = surface.get_capabilities(&adapter);
-        let format = caps
+        let surface_caps = surface.get_capabilities(&adapter);
+        let surface_format = surface_caps
             .formats
             .iter()
             .copied()
-            .find(util::is_srgb)
-            .unwrap_or(caps.formats[0]);
+            .find(|f| f.is_srgb())
+            .unwrap_or(surface_caps.formats[0]);
         let size = window.inner_size();
         let config = wgpu::SurfaceConfiguration {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
-            format,
+            format: surface_format,
             color_space: wgpu::SurfaceColorSpace::Auto,
             width: size.width.max(1),
             height: size.height.max(1),
@@ -68,7 +67,7 @@ impl Renderer {
             } else {
                 wgpu::PresentMode::AutoNoVsync
             },
-            alpha_mode: caps.alpha_modes[0],
+            alpha_mode: surface_caps.alpha_modes[0],
             view_formats: vec![],
             desired_maximum_frame_latency: 2,
         };
@@ -90,7 +89,7 @@ impl Renderer {
         let mut graphics = Graphics::with_graphic_quality(
             device,
             queue,
-            format,
+            surface_format,
             settings.render_scale,
             settings.graphic_quality,
             sampling,

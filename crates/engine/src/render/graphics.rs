@@ -1505,7 +1505,6 @@ fn sky_noise_bind_group(
         format: wgpu::TextureFormat::Rgba8Unorm,
         usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
         view_formats: &[],
-        texture_binding_view_dimension: None,
     });
     let fallback = [128_u8, 128, 128, 255];
     let bytes = source.map_or(fallback.as_slice(), |image| image.pixels.as_slice());
@@ -1624,7 +1623,6 @@ fn ground_mask_resources(
         format: wgpu::TextureFormat::Rgba8Unorm,
         usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
         view_formats: &[],
-        texture_binding_view_dimension: None,
     });
     let mut current =
         source.map_or_else(|| vec![128_u8, 128, 128, 128], |image| image.pixels.clone());
@@ -2007,7 +2005,6 @@ pub(super) fn make_depth(device: &wgpu::Device, width: u32, height: u32) -> wgpu
             format: wgpu::TextureFormat::Depth24Plus,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
-            texture_binding_view_dimension: None,
         })
         .create_view(&wgpu::TextureViewDescriptor::default())
 }

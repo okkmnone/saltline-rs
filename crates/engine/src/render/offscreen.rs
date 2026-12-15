@@ -140,7 +140,6 @@ impl ScreenshotRenderer {
             format,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
             view_formats: &[],
-            texture_binding_view_dimension: None,
         });
         let depth = make_depth(&device, width, height);
         let sampling = quality.map_or(msaa::Sampling::SINGLE, |q| {
@@ -216,7 +215,7 @@ impl ScreenshotRenderer {
         self.graphics
             .device
             .poll(wgpu::PollType::Wait {
-                submission_index: submission,
+                submission_index: Some(submission),
                 timeout: Some(Duration::from_secs(15)),
             })
             .map_err(|e| format!("GPU screenshot poll: {e}"))?;
